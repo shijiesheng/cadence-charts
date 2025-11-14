@@ -1,0 +1,10 @@
+replicas: 1
+
+# imageTag: 7.9.3
+
+esConfig:
+  elasticsearch.yml: |
+    discovery.type: single-node
+
+sysctlInitContainer:
+  enabled: false

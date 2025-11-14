@@ -458,8 +458,8 @@ spec:
             echo "Updating main schema to latest version"
             $(build_cassandra_cmd) -k $DB_NAME update-schema -d $CADENCE_HOME/schema/cassandra/cadence/versioned || echo "Rollback is not allowed"
 
-            # Setup visibility database schema (if configured)
-            if [ -n "$DB_VISIBILITY_NAME" ]; then
+            # Setup visibility database schema (only if ES is not enabled)
+            if [ "$ES_ENABLED" = "false" ]; then
               echo "Creating visibility keyspace: $DB_VISIBILITY_NAME"
               if [ "$DATA_CENTER" = "" ]; then
                 $(build_cassandra_cmd) create -k $DB_VISIBILITY_NAME --rf $REPLICATION_FACTOR || echo "Keyspace already exists"
@@ -580,8 +580,8 @@ spec:
             echo "Updating main schema to latest version"
             $(build_postgres_cmd) --db $DB_NAME update-schema -d $CADENCE_HOME/schema/postgres/cadence/versioned || echo "Rollback is not allowed"
 
-            # Setup visibility database (if configured)
-            if [ -n "$DB_VISIBILITY_NAME" ]; then
+            # Setup visibility database (only if ES is not enabled)
+            if [ "$ES_ENABLED" = "false" ]; then
               echo "Creating visibility database: $DB_VISIBILITY_NAME"
               $(build_postgres_cmd) create-database --db $DB_VISIBILITY_NAME || echo "Database already exists"
 

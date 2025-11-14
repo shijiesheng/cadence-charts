@@ -1,0 +1,4117 @@
+NAME: cadence-release
+LAST DEPLOYED: Fri Nov 14 11:35:18 2025
+NAMESPACE: cadence-postgres-es7
+STATUS: pending-install
+REVISION: 1
+TEST SUITE: None
+HOOKS:
+MANIFEST:
+---
+# Source: cadence/charts/elasticsearch/templates/master/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: cadence-release-elasticsearch-master
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/version: 8.18.0
+    helm.sh/chart: elasticsearch-21.6.3
+    app.kubernetes.io/component: master
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: elasticsearch
+      app.kubernetes.io/component: master
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - {}
+  ingress:
+    - ports:
+        - port: 9200
+        - port: 9300
+---
+# Source: cadence/charts/kafka/templates/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: cadence-release-kafka
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: kafka
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - {}
+  ingress:
+    # Allow client connections
+    - ports:
+        - port: 9092
+        - port: 9094
+        - port: 9093
+---
+# Source: cadence/charts/postgresql/templates/primary/networkpolicy.yaml
+kind: NetworkPolicy
+apiVersion: networking.k8s.io/v1
+metadata:
+  name: cadence-release-postgresql
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 17.6.0
+    helm.sh/chart: postgresql-16.7.27
+    app.kubernetes.io/component: primary
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: postgresql
+      app.kubernetes.io/component: primary
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - {}
+  ingress:
+    - ports:
+        - port: 5432
+---
+# Source: cadence/charts/elasticsearch/templates/master/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cadence-release-elasticsearch-master
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/version: 8.18.0
+    helm.sh/chart: elasticsearch-21.6.3
+    app.kubernetes.io/component: master
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: elasticsearch
+      app.kubernetes.io/component: master
+---
+# Source: cadence/charts/kafka/templates/broker/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cadence-release-kafka-broker
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: broker
+    app.kubernetes.io/part-of: kafka
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: kafka
+      app.kubernetes.io/component: broker
+      app.kubernetes.io/part-of: kafka
+---
+# Source: cadence/charts/kafka/templates/controller-eligible/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cadence-release-kafka-controller
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: kafka
+      app.kubernetes.io/component: controller-eligible
+      app.kubernetes.io/part-of: kafka
+---
+# Source: cadence/charts/postgresql/templates/primary/pdb.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cadence-release-postgresql
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 17.6.0
+    helm.sh/chart: postgresql-16.7.27
+    app.kubernetes.io/component: primary
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: postgresql
+      app.kubernetes.io/component: primary
+---
+# Source: cadence/charts/elasticsearch/templates/master/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cadence-release-elasticsearch-master
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/version: 8.18.0
+    helm.sh/chart: elasticsearch-21.6.3
+    app.kubernetes.io/component: master
+automountServiceAccountToken: false
+---
+# Source: cadence/charts/kafka/templates/provisioning/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cadence-release-kafka-provisioning
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+automountServiceAccountToken: false
+---
+# Source: cadence/charts/kafka/templates/rbac/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cadence-release-kafka
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: kafka
+automountServiceAccountToken: false
+---
+# Source: cadence/charts/postgresql/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cadence-release-postgresql
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 17.6.0
+    helm.sh/chart: postgresql-16.7.27
+automountServiceAccountToken: false
+---
+# Source: cadence/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cadence-release
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: true
+---
+# Source: cadence/charts/kafka/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cadence-release-kafka-kraft-cluster-id
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+type: Opaque
+data:
+  kraft-cluster-id: "WVdraHUwMnVnOFI3UFdNWjNmWENOTg=="
+---
+# Source: cadence/charts/postgresql/templates/secrets.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cadence-release-postgresql
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 17.6.0
+    helm.sh/chart: postgresql-16.7.27
+type: Opaque
+data:
+  postgres-password: "SGN5c2EybWxrSA=="
+  password: "Y2hhbmdlbWUtc3Ryb25n"
+  # We don't auto-generate LDAP password when it's not provided as we do for other passwords
+---
+# Source: cadence/templates/server-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cadence-release-frontend-secrets
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: frontend
+type: Opaque
+data:
+  POSTGRES_PWD: "Y2hhbmdlbWUtc3Ryb25n"
+---
+# Source: cadence/templates/server-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cadence-release-history-secrets
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: history
+type: Opaque
+data:
+  POSTGRES_PWD: "Y2hhbmdlbWUtc3Ryb25n"
+---
+# Source: cadence/templates/server-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cadence-release-matching-secrets
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: matching
+type: Opaque
+data:
+  POSTGRES_PWD: "Y2hhbmdlbWUtc3Ryb25n"
+---
+# Source: cadence/templates/server-secret.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cadence-release-worker-secrets
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: worker
+type: Opaque
+data:
+  POSTGRES_PWD: "Y2hhbmdlbWUtc3Ryb25n"
+---
+# Source: cadence/charts/kafka/templates/broker/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cadence-release-kafka-broker-configuration
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: broker
+    app.kubernetes.io/part-of: kafka
+data:
+  server.properties: |-
+    # Listeners configuration
+    listeners=CLIENT://:9092,INTERNAL://:9094
+    listener.security.protocol.map=CLIENT:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+    advertised.listeners=CLIENT://advertised-address-placeholder:9092,INTERNAL://advertised-address-placeholder:9094
+    # KRaft node role
+    process.roles=broker
+    #node.id=
+    controller.listener.names=CONTROLLER
+    controller.quorum.voters=0@cadence-release-kafka-controller-0.cadence-release-kafka-controller-headless.cadence-postgres-es7.svc.cluster.local:9093
+    # Kafka data logs directory
+    log.dir=/bitnami/kafka/data
+    # Kafka application logs directory
+    logs.dir=/opt/bitnami/kafka/logs
+
+    # Common Kafka Configuration
+    
+    # Interbroker configuration
+    inter.broker.listener.name=INTERNAL
+
+    # Custom Kafka Configuration
+---
+# Source: cadence/charts/kafka/templates/controller-eligible/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cadence-release-kafka-controller-configuration
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+data:
+  server.properties: |-
+    # Listeners configuration
+    listeners=CLIENT://:9092,INTERNAL://:9094,CONTROLLER://:9093
+    advertised.listeners=CLIENT://advertised-address-placeholder:9092,INTERNAL://advertised-address-placeholder:9094
+    listener.security.protocol.map=CLIENT:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+    # KRaft process roles
+    process.roles=controller,broker
+    #node.id=
+    controller.listener.names=CONTROLLER
+    controller.quorum.voters=0@cadence-release-kafka-controller-0.cadence-release-kafka-controller-headless.cadence-postgres-es7.svc.cluster.local:9093
+    # Kafka data logs directory
+    log.dir=/bitnami/kafka/data
+    # Kafka application logs directory
+    logs.dir=/opt/bitnami/kafka/logs
+
+    # Common Kafka Configuration
+    
+    # Interbroker configuration
+    inter.broker.listener.name=INTERNAL
+
+    # Custom Kafka Configuration
+---
+# Source: cadence/charts/kafka/templates/scripts-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cadence-release-kafka-scripts
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+data:
+  kafka-init.sh: |-
+    #!/bin/bash
+
+    set -o errexit
+    set -o nounset
+    set -o pipefail
+
+    error(){
+      local message="${1:?missing message}"
+      echo "ERROR: ${message}"
+      exit 1
+    }
+
+    retry_while() {
+        local -r cmd="${1:?cmd is missing}"
+        local -r retries="${2:-12}"
+        local -r sleep_time="${3:-5}"
+        local return_value=1
+
+        read -r -a command <<< "$cmd"
+        for ((i = 1 ; i <= retries ; i+=1 )); do
+            "${command[@]}" && return_value=0 && break
+            sleep "$sleep_time"
+        done
+        return $return_value
+    }
+
+    replace_in_file() {
+        local filename="${1:?filename is required}"
+        local match_regex="${2:?match regex is required}"
+        local substitute_regex="${3:?substitute regex is required}"
+        local posix_regex=${4:-true}
+
+        local result
+
+        # We should avoid using 'sed in-place' substitutions
+        # 1) They are not compatible with files mounted from ConfigMap(s)
+        # 2) We found incompatibility issues with Debian10 and "in-place" substitutions
+        local -r del=$'\001' # Use a non-printable character as a 'sed' delimiter to avoid issues
+        if [[ $posix_regex = true ]]; then
+            result="$(sed -E "s${del}${match_regex}${del}${substitute_regex}${del}g" "$filename")"
+        else
+            result="$(sed "s${del}${match_regex}${del}${substitute_regex}${del}g" "$filename")"
+        fi
+        echo "$result" > "$filename"
+    }
+
+    kafka_conf_set() {
+        local file="${1:?missing file}"
+        local key="${2:?missing key}"
+        local value="${3:?missing value}"
+
+        # Check if the value was set before
+        if grep -q "^[#\\s]*$key\s*=.*" "$file"; then
+            # Update the existing key
+            replace_in_file "$file" "^[#\\s]*${key}\s*=.*" "${key}=${value}" false
+        else
+            # Add a new key
+            printf '\n%s=%s' "$key" "$value" >>"$file"
+        fi
+    }
+
+    replace_placeholder() {
+      local placeholder="${1:?missing placeholder value}"
+      local password="${2:?missing password value}"
+      local -r del=$'\001' # Use a non-printable character as a 'sed' delimiter to avoid issues with delimiter symbols in sed string
+      sed -i "s${del}$placeholder${del}$password${del}g" "$KAFKA_CONFIG_FILE"
+    }
+
+    append_file_to_kafka_conf() {
+        local file="${1:?missing source file}"
+        local conf="${2:?missing kafka conf file}"
+
+        cat "$1" >> "$2"
+    }
+
+    configure_external_access() {
+      # Configure external hostname
+      if [[ -f "/shared/external-host.txt" ]]; then
+        host=$(cat "/shared/external-host.txt")
+      elif [[ -n "${EXTERNAL_ACCESS_HOST:-}" ]]; then
+        host="$EXTERNAL_ACCESS_HOST"
+      elif [[ -n "${EXTERNAL_ACCESS_HOSTS_LIST:-}" ]]; then
+        read -r -a hosts <<<"$(tr ',' ' ' <<<"${EXTERNAL_ACCESS_HOSTS_LIST}")"
+        host="${hosts[$POD_ID]}"
+      elif [[ "$EXTERNAL_ACCESS_HOST_USE_PUBLIC_IP" =~ ^(yes|true)$ ]]; then
+        host=$(curl -s https://ipinfo.io/ip)
+      else
+        error "External access hostname not provided"
+      fi
+
+      # Configure external port
+      if [[ -f "/shared/external-port.txt" ]]; then
+        port=$(cat "/shared/external-port.txt")
+      elif [[ -n "${EXTERNAL_ACCESS_PORT:-}" ]]; then
+        if [[ "${EXTERNAL_ACCESS_PORT_AUTOINCREMENT:-}" =~ ^(yes|true)$ ]]; then
+          port="$((EXTERNAL_ACCESS_PORT + POD_ID))"
+        else
+          port="$EXTERNAL_ACCESS_PORT"
+        fi
+      elif [[ -n "${EXTERNAL_ACCESS_PORTS_LIST:-}" ]]; then
+        read -r -a ports <<<"$(tr ',' ' ' <<<"${EXTERNAL_ACCESS_PORTS_LIST}")"
+        port="${ports[$POD_ID]}"
+      else
+        error "External access port not provided"
+      fi
+      # Configure Kafka advertised listeners
+      sed -i -E "s|^(advertised\.listeners=\S+)$|\1,EXTERNAL://${host}:${port}|" "$KAFKA_CONFIG_FILE"
+    }
+
+    export KAFKA_CONFIG_FILE=/config/server.properties
+    cp /configmaps/server.properties $KAFKA_CONFIG_FILE
+
+    # Get pod ID and role, last and second last fields in the pod name respectively
+    POD_ID=$(echo "$MY_POD_NAME" | rev | cut -d'-' -f 1 | rev)
+    POD_ROLE=$(echo "$MY_POD_NAME" | rev | cut -d'-' -f 2 | rev)
+
+    # Configure node.id and/or broker.id
+    if [[ -f "/bitnami/kafka/data/meta.properties" ]]; then
+        if grep -q "broker.id" /bitnami/kafka/data/meta.properties; then
+          ID="$(grep "broker.id" /bitnami/kafka/data/meta.properties | awk -F '=' '{print $2}')"
+          kafka_conf_set "$KAFKA_CONFIG_FILE" "node.id" "$ID"
+        else
+          ID="$(grep "node.id" /bitnami/kafka/data/meta.properties | awk -F '=' '{print $2}')"
+          kafka_conf_set "$KAFKA_CONFIG_FILE" "node.id" "$ID"
+        fi
+    else
+        ID=$((POD_ID + KAFKA_MIN_ID))
+        kafka_conf_set "$KAFKA_CONFIG_FILE" "node.id" "$ID"
+    fi
+    replace_placeholder "advertised-address-placeholder" "${MY_POD_NAME}.cadence-release-kafka-${POD_ROLE}-headless.cadence-postgres-es7.svc.cluster.local"
+    if [[ "${EXTERNAL_ACCESS_ENABLED:-false}" =~ ^(yes|true)$ ]]; then
+      configure_external_access
+    fi
+    if [ -f /secret-config/server-secret.properties ]; then
+      append_file_to_kafka_conf /secret-config/server-secret.properties $KAFKA_CONFIG_FILE
+    fi
+---
+# Source: cadence/charts/postgresql/templates/primary/initialization-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cadence-release-postgresql-init-scripts
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 17.6.0
+    helm.sh/chart: postgresql-16.7.27
+data:
+  create-visibility-db.sql: |
+    CREATE DATABASE cadence_visibility OWNER cadence;
+---
+# Source: cadence/templates/server-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cadence-release-configmap
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: config
+data:
+  dynamic_config.yaml: |-
+    system.minRetentionDays:
+    - constraints: {}
+      value: 0
+    system.readVisibilityStoreName:
+    - value: es-visibility
+    system.writeVisibilityStoreName:
+    - value: es-visibility
+
+  config_template.yaml: |-
+    # Log configuration
+    log:
+      stdout: true
+      level: info
+      levelKey: level
+      encoding: json
+
+    # Persistence configuration
+    persistence:
+      numHistoryShards: 4
+      defaultStore: "default"
+      advancedVisibilityStore: "es-visibility"
+      enablePersistenceLatencyHistogramMetrics: false
+
+      # DataStores configuration
+      datastores:
+        # Default datastore
+        default:
+          sql:
+            pluginName: "postgres"
+            connectAddr: "cadence-release-postgresql.cadence-postgres-es7.svc.cluster.local:5432"
+            connectProtocol: "tcp"
+            databaseName: "cadence"
+            user: "cadence"
+            password: {{ .Env.POSTGRES_PWD }}
+            maxConns: 20
+            maxIdleConns: 20
+            maxConnLifetime: "1h"
+            encodingType: "thriftrw"
+            decodingTypes:
+            - "thriftrw"
+        # Elasticsearch for advanced visibility
+        es-visibility:
+          elasticsearch:
+            disableSniff: true
+            version: "v7"
+            url:
+              scheme: http
+              host: cadence-release-elasticsearch.cadence-postgres-es7.svc.cluster.local:9200
+            indices:
+              visibility: "cadence-visibility"
+
+    # Ringpop configuration
+    ringpop:
+      name: cadence
+      broadcastAddress: {{ default .Env.POD_IP "0.0.0.0" }}
+      bootstrapMode: dns
+      bootstrapHosts:
+        - cadence-release-frontend-headless:7933
+        - cadence-release-history-headless:7934
+        - cadence-release-matching-headless:7935
+        - cadence-release-worker-headless:7939
+      maxJoinDuration: 30s
+
+    # Cluster configuration
+    clusterGroupMetadata:
+      failoverVersionIncrement: 10
+      primaryClusterName: cluster0
+      currentClusterName: cluster0
+      clusterGroup:
+        cluster0:
+          enabled: true
+          initialFailoverVersion: 0
+          rpcAddress: cadence-release-frontend:7833
+          rpcTransport: "grpc"
+      clusterRedirectionPolicy:
+        policy: noop
+
+    # Services configuration
+    services:
+      frontend:
+        rpc:
+          port: 7933
+          grpcPort: 7833
+          bindOnIP: "0.0.0.0"
+          grpcMaxMsgSize: 4194304
+        metrics:
+          prometheus:
+            timerType: histogram
+            listenAddress: "0.0.0.0:9090"
+
+      history:
+        rpc:
+          port: 7934
+          grpcPort: 7834
+          bindOnIP: "0.0.0.0"
+          grpcMaxMsgSize: 4194304
+        metrics:
+          prometheus:
+            timerType: histogram
+            listenAddress: "0.0.0.0:9090"
+
+      matching:
+        rpc:
+          port: 7935
+          grpcPort: 7835
+          bindOnIP: "0.0.0.0"
+          grpcMaxMsgSize: 4194304
+        metrics:
+          prometheus:
+            timerType: histogram
+            listenAddress: "0.0.0.0:9090"
+
+      worker:
+        rpc:
+          port: 7939
+          bindOnIP: "0.0.0.0"
+          grpcMaxMsgSize: 4194304
+        metrics:
+          prometheus:
+            timerType: histogram
+            listenAddress: "0.0.0.0:9090"
+
+    # Kafka configuration
+    kafka:
+      tls:
+        enabled: false
+        enableHostVerification: true
+        requireClientAuth: false
+      sasl:
+        enabled: false
+      clusters:
+        default:
+          brokers:
+            - cadence-release-kafka.cadence-postgres-es7.svc.cluster.local:9092
+      topics:
+        cadence-visibility:
+          cluster: default
+        cadence-visibility-dlq:
+          cluster: default
+      applications:
+        visibility:
+          topic: cadence-visibility
+          dlq-topic: cadence-visibility-dlq
+    
+
+    # Archival configuration
+    archival:
+      history:
+        status: "disabled"
+        enableRead: false
+        provider:
+          filestore:
+            fileMode: "0644"
+            dirMode: "0755"
+      visibility:
+        status: "disabled"
+        enableRead: false
+        provider:
+          filestore:
+            fileMode: "0644"
+            dirMode: "0755"
+
+    # Domain defaults configuration
+    domainDefaults:
+      archival:
+        history:
+          status: "disabled"
+        visibility:
+          status: "disabled"
+
+    # Blobstore configuration
+    blobstore:
+      filestore:
+        outputDirectory: "/etc/cadence/blobstore"
+
+    # Public client configuration
+    publicClient:
+      transport: "grpc"
+      RefreshInterval: "10s"
+
+    # Dynamic configuration
+    dynamicconfig:
+      client: "filebased"
+      filebased:
+        filepath: "/etc/cadence/config/dynamicconfig/config.yaml"
+        pollInterval: "60s"
+---
+# Source: cadence/charts/elasticsearch/templates/master/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-elasticsearch-master-hl
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/version: 8.18.0
+    helm.sh/chart: elasticsearch-21.6.3
+    app.kubernetes.io/component: master
+spec:
+  type: ClusterIP
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-rest-api
+      port: 9200
+      targetPort: rest-api
+    - name: tcp-transport
+      port: 9300
+      targetPort: transport
+  selector:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/component: master
+---
+# Source: cadence/charts/elasticsearch/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-elasticsearch
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/version: 8.18.0
+    helm.sh/chart: elasticsearch-21.6.3
+    app.kubernetes.io/component: master
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: tcp-rest-api
+      port: 9200
+      targetPort: rest-api
+      nodePort: null
+    - name: tcp-transport
+      port: 9300
+      nodePort: null
+  selector:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/component: master
+---
+# Source: cadence/charts/kafka/templates/broker/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-kafka-broker-headless
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: broker
+    app.kubernetes.io/part-of: kafka
+spec:
+  type: ClusterIP
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-interbroker
+      port: 9094
+      protocol: TCP
+      targetPort: interbroker
+    - name: tcp-client
+      port: 9092
+      protocol: TCP
+      targetPort: client
+  selector:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/component: broker
+    app.kubernetes.io/part-of: kafka
+---
+# Source: cadence/charts/kafka/templates/controller-eligible/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-kafka-controller-headless
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+spec:
+  type: ClusterIP
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-interbroker
+      port: 9094
+      protocol: TCP
+      targetPort: interbroker
+    - name: tcp-client
+      port: 9092
+      protocol: TCP
+      targetPort: client
+    - name: tcp-controller
+      protocol: TCP
+      port: 9093
+      targetPort: controller
+  selector:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+---
+# Source: cadence/charts/kafka/templates/svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-kafka
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: kafka
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: tcp-client
+      port: 9092
+      protocol: TCP
+      targetPort: client
+      nodePort: null
+  selector:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/part-of: kafka
+---
+# Source: cadence/charts/postgresql/templates/primary/svc-headless.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-postgresql-hl
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 17.6.0
+    helm.sh/chart: postgresql-16.7.27
+    app.kubernetes.io/component: primary
+  annotations:
+spec:
+  type: ClusterIP
+  clusterIP: None
+  # We want all pods in the StatefulSet to have their addresses published for
+  # the sake of the other Postgresql pods even before they're ready, since they
+  # have to be able to talk to each other in order to become ready.
+  publishNotReadyAddresses: true
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+  selector:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/component: primary
+---
+# Source: cadence/charts/postgresql/templates/primary/svc.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-postgresql
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 17.6.0
+    helm.sh/chart: postgresql-16.7.27
+    app.kubernetes.io/component: primary
+spec:
+  type: ClusterIP
+  sessionAffinity: None
+  ports:
+    - name: tcp-postgresql
+      port: 5432
+      targetPort: tcp-postgresql
+      nodePort: null
+  selector:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/component: primary
+---
+# Source: cadence/templates/server-frontend-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-frontend
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: frontend
+spec:
+  type: ClusterIP
+  selector:    
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/component: frontend
+  ports:
+    - name: rpc
+      protocol: TCP
+      port: 7933
+      targetPort: rpc
+    - name: grpc
+      protocol: TCP
+      port: 7833
+      targetPort: grpc
+---
+# Source: cadence/templates/server-headless-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-frontend-headless
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: frontend
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:    
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/component: frontend
+  ports:
+    - name: rpc
+      protocol: TCP
+      port: 7933
+      targetPort: rpc
+    - name: grpc
+      protocol: TCP
+      port: 7833
+      targetPort: grpc
+    - name: metrics
+      protocol: TCP
+      port: 9090
+      targetPort: metrics
+---
+# Source: cadence/templates/server-headless-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-history-headless
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: history
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:    
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/component: history
+  ports:
+    - name: rpc
+      protocol: TCP
+      port: 7934
+      targetPort: rpc
+    - name: grpc
+      protocol: TCP
+      port: 7834
+      targetPort: grpc
+    - name: metrics
+      protocol: TCP
+      port: 9090
+      targetPort: metrics
+---
+# Source: cadence/templates/server-headless-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-matching-headless
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: matching
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:    
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/component: matching
+  ports:
+    - name: rpc
+      protocol: TCP
+      port: 7935
+      targetPort: rpc
+    - name: grpc
+      protocol: TCP
+      port: 7835
+      targetPort: grpc
+    - name: metrics
+      protocol: TCP
+      port: 9090
+      targetPort: metrics
+---
+# Source: cadence/templates/server-headless-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-worker-headless
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: worker
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:    
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/component: worker
+  ports:
+    - name: rpc
+      protocol: TCP
+      port: 7939
+      targetPort: rpc
+    - name: metrics
+      protocol: TCP
+      port: 9090
+      targetPort: metrics
+---
+# Source: cadence/templates/web-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadence-release-web
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: web
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8088
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:    
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/component: web
+---
+# Source: cadence/templates/server-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cadence-release-frontend
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: frontend
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:      
+      app.kubernetes.io/name: cadence
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/component: frontend
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: cadence-1.1.0
+        app.kubernetes.io/name: cadence
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/version: "v1.3.6"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: frontend
+    spec:
+      serviceAccountName: cadence-release
+      initContainers:
+      - name: extract-schema-versions
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh"]
+        args:
+          - -c
+          - |
+            if [ -f "$VERSION_FILE" ]; then
+              default_version=$(grep 'const Version' "$VERSION_FILE" | awk -F'"' '{print $2}')
+              visibility_version=$(grep 'const VisibilityVersion' "$VERSION_FILE" | awk -F'"' '{print $2}')
+              
+              echo "DEFAULT_VERSION=$default_version" > /shared/schema-versions.env
+              echo "VISIBILITY_VERSION=$visibility_version" >> /shared/schema-versions.env
+              
+              echo "Extracted versions:"
+              echo "  DEFAULT_VERSION=$default_version"
+              echo "  VISIBILITY_VERSION=$visibility_version"
+            else
+              echo "Error: version.go file not found at $VERSION_FILE"
+              exit 1
+            fi
+        env:
+        - name: VERSION_FILE
+          value: "/etc/cadence/schema/postgres/version.go"
+        volumeMounts:
+        - name: versions-data
+          mountPath: /shared
+      - name: wait-for-schema
+        image: alpine/psql:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Waiting for versions file
+            while [ ! -f /shared/schema-versions.env ]; do
+              echo "Waiting for schema versions file..."
+              sleep 2
+            done
+            
+            # Load extracted versions
+            export $(cat /shared/schema-versions.env | xargs)
+            echo "Using extracted versions:"
+            echo "  DEFAULT_VERSION=$DEFAULT_VERSION"
+            echo "  VISIBILITY_VERSION=$VISIBILITY_VERSION"
+
+            # Build connection string based on TLS configuration
+            build_psql_cmd() {
+              local cmd="psql -h $DB_HOST -p $DB_PORT -U $DB_USER"
+              
+              # Add SSL mode if TLS is enabled
+              if [ "$TLS_ENABLED" = "true" ] && [ -n "$SSL_MODE" ]; then
+                cmd="$cmd --set=sslmode=$SSL_MODE"
+                
+                # Add SSL certificate parameters if provided
+                if [ -n "$SSL_CERTFILE" ]; then
+                  cmd="$cmd --set=sslrootcert=$SSL_CERTFILE"
+                fi
+                
+                if [ -n "$SSL_CLIENT_CERT" ]; then
+                  cmd="$cmd --set=sslcert=$SSL_CLIENT_CERT"
+                fi
+                
+                if [ -n "$SSL_CLIENT_KEY" ]; then
+                  cmd="$cmd --set=sslkey=$SSL_CLIENT_KEY"
+                fi
+              fi
+              
+              echo "$cmd"
+            }
+
+            # Wait for PostgreSQL to be ready
+            echo "Waiting for PostgreSQL to be ready..."
+            until pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER; do
+              echo 'PostgreSQL is not ready yet...'
+              sleep 5
+            done
+            echo "PostgreSQL is ready!"
+
+            # Check schema versions in both databases
+            echo "Checking schema versions..."
+            until 
+              # Check main database schema version
+              PGPASSWORD=$POSTGRES_PWD $(build_psql_cmd) -d $DB_NAME -t -c "
+                SELECT curr_version FROM schema_version WHERE db_name = '$DB_NAME';" | grep -q "$DEFAULT_VERSION" &&
+              
+              # Check visibility database schema version (only if ES is not enabled)
+              {
+                if [ "$ES_ENABLED" = "false" ]; then
+                  PGPASSWORD=$POSTGRES_PWD $(build_psql_cmd) -d $DB_VISIBILITY_NAME -t -c "
+                    SELECT curr_version FROM schema_version WHERE db_name = '$DB_VISIBILITY_NAME';" | grep -q "$VISIBILITY_VERSION"
+                else
+                  true
+                fi
+              }
+            do
+              echo 'Waiting for PostgreSQL schema to be ready...'
+              sleep 10
+            done
+            
+            echo "PostgreSQL schema is ready!"
+        env:
+        - name: ES_ENABLED
+          value: "true"
+        # Basic connection parameters
+        - name: DB_HOST
+          value: "cadence-release-postgresql.cadence-postgres-es7.svc.cluster.local"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: "cadence"
+        - name: DB_VISIBILITY_NAME
+          value: "cadence_visibility"
+        - name: DB_USER
+          value: "cadence"
+        # Authentication parameters
+        - name: POSTGRES_PWD
+          valueFrom:
+            secretKeyRef:
+              name: cadence-release-frontend-secrets
+              key: POSTGRES_PWD
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: versions-data
+          mountPath: /shared
+      # ElasticSearch Schema Validation Init Container
+      - name: check-elasticsearch-schema
+        image: alpine/curl:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Elasticsearch Schema Validation Script
+            # This script validates Elasticsearch connectivity and schema readiness
+
+            echo "Starting Elasticsearch schema validation..."
+
+            # Build Elasticsearch connection parameters
+            build_es_connection() {
+                # Determine protocol - allow override from values or default based on TLS
+                if [ -n "$ES_PROTOCOL" ]; then
+                    PROTOCOL="$ES_PROTOCOL"
+                elif [ "$TLS_ENABLED" = "true" ]; then
+                    PROTOCOL="https"
+                else
+                    PROTOCOL="http"
+                fi
+                
+                # Build curl options for TLS
+                CURL_OPTS=""
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    # Configure SSL verification based on host verification setting
+                    if [ "$ENABLE_HOST_VERIFICATION" = "false" ]; then
+                        CURL_OPTS="$CURL_OPTS -k"
+                    fi
+                    
+                    # Add CA certificate if provided
+                    if [ -n "$SSL_CA_FILE" ]; then
+                        CURL_OPTS="$CURL_OPTS --cacert $SSL_CA_FILE"
+                    fi
+                    
+                    # Add client certificate for mutual TLS if provided
+                    if [ -n "$SSL_CLIENT_CERT" ] && [ -n "$SSL_CLIENT_KEY" ]; then
+                        CURL_OPTS="$CURL_OPTS --cert $SSL_CLIENT_CERT --key $SSL_CLIENT_KEY"
+                    fi
+                    
+                    # Override server name if specified
+                    if [ -n "$SSL_SERVER_NAME" ]; then
+                        CURL_OPTS="$CURL_OPTS --resolve $SSL_SERVER_NAME:$ES_PORT:$ES_HOST"
+                    fi
+                    
+                    # Additional TLS options
+                    if [ "$REQUIRE_CLIENT_AUTH" = "true" ]; then
+                        # Client auth is required, ensure we have client cert
+                        if [ -z "$SSL_CLIENT_CERT" ] || [ -z "$SSL_CLIENT_KEY" ]; then
+                            echo "Error: Client authentication required but client certificate/key not provided"
+                            exit 1
+                        fi
+                    fi
+                fi
+                
+                # Add authentication if user/password provided
+                if [ -n "$ES_USER" ] && [ -n "$ES_PWD" ]; then
+                    CURL_OPTS="$CURL_OPTS -u $ES_USER:$ES_PWD"
+                fi
+                
+                # Set global variables
+                BASE_URL="$PROTOCOL://$ES_HOST:$ES_PORT"
+                
+                echo "Connecting to Elasticsearch at: $BASE_URL"
+                echo "TLS Enabled: $TLS_ENABLED"
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    echo "Host Verification: $ENABLE_HOST_VERIFICATION"
+                    echo "Client Auth Required: $REQUIRE_CLIENT_AUTH"
+                fi
+            }
+
+            # Wait for Elasticsearch to be ready
+            echo "Waiting for Elasticsearch to be ready..."
+            build_es_connection
+
+            # Check Elasticsearch health
+            until curl $CURL_OPTS -s -f "$BASE_URL/_cluster/health?wait_for_status=yellow&timeout=5s" > /dev/null; do
+                echo "Elasticsearch is not ready yet..."
+                sleep 10
+            done
+
+            echo "Elasticsearch is ready!"
+
+            # Get cluster info for debugging
+            echo "Elasticsearch cluster information:"
+            CLUSTER_INFO=$(curl $CURL_OPTS -s "$BASE_URL/")
+            if [ $? -eq 0 ]; then
+                echo "$CLUSTER_INFO" | grep -E '"cluster_name"|"version"|"number"' || echo "Could not parse cluster info"
+            else
+                echo "Warning: Could not retrieve cluster information"
+            fi
+
+            # Check if template exists and validate schema
+            echo "Checking Elasticsearch schema template..."
+            TEMPLATE_URL="$BASE_URL/_template/cadence-visibility-template"
+
+            # Wait for template to exist
+            until curl $CURL_OPTS -s -f "$TEMPLATE_URL" > /dev/null; do
+                echo "Waiting for Cadence visibility template to be ready..."
+                sleep 10
+            done
+            echo "✓ Cadence visibility template exists"
+
+            # Validate template structure
+            TEMPLATE_RESPONSE=$(curl $CURL_OPTS -s "$TEMPLATE_URL")
+            if echo "$TEMPLATE_RESPONSE" | grep -q "cadence-visibility-template"; then
+                echo "✓ Template structure is valid"
+            else
+                echo "⚠ Warning: Template structure may be invalid"
+            fi
+
+            # Check if visibility index exists
+            echo "Checking visibility index..."
+            INDEX_URL="$BASE_URL/$VISIBILITY_INDEX"
+
+            # Wait for index to exist
+            until curl $CURL_OPTS -s -f "$INDEX_URL" > /dev/null; do
+                echo "Waiting for visibility index '$VISIBILITY_INDEX' to be ready..."
+                sleep 10
+            done
+            echo "✓ Visibility index '$VISIBILITY_INDEX' exists"
+
+            # Wait for index to be healthy
+            until curl $CURL_OPTS -s -f "$INDEX_URL/_stats" > /dev/null; do
+                echo "Waiting for visibility index to be healthy..."
+                sleep 5
+            done
+
+            INDEX_STATS=$(curl $CURL_OPTS -s "$INDEX_URL/_stats")
+            echo "✓ Visibility index is accessible and healthy"
+            # Extract basic stats
+            DOC_COUNT=$(echo "$INDEX_STATS" | grep -o '"count":[0-9]*' | head -1 | cut -d':' -f2)
+            if [ -n "$DOC_COUNT" ]; then
+                echo "  - Document count: $DOC_COUNT"
+            fi
+
+            # Additional checks for different ES versions
+            echo "Performing version-specific checks for ES $ES_VERSION..."
+            case "$ES_VERSION" in
+                "v6")
+                    # Wait for _doc type mapping (ES6 compatibility)
+                    TYPE_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping/_doc"
+                    until curl $CURL_OPTS -s -f "$TYPE_URL" > /dev/null; do
+                        echo "Waiting for ES6 document type mapping..."
+                        sleep 5
+                    done
+                    echo "✓ ES6 document type mapping exists"
+                    ;;
+                "v7"|"v8")
+                    # Wait for mapping without type (ES7/8 style)
+                    MAPPING_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping"
+                    until curl $CURL_OPTS -s -f "$MAPPING_URL" > /dev/null; do
+                        echo "Waiting for ES7/8 index mapping..."
+                        sleep 5
+                    done
+                    echo "✓ ES7/8 index mapping exists"
+                    ;;
+                *)
+                    echo "⚠ Warning: Unknown ES version: $ES_VERSION"
+                    ;;
+            esac
+
+            # Final validation summary
+            echo ""
+            echo "=== Elasticsearch Schema Validation Summary ==="
+            echo "Cluster: Ready ✓"
+            echo "Template: Ready ✓"
+            echo "Index: Ready ✓"
+            echo "Mapping: Ready ✓"
+            echo "Version: $ES_VERSION"
+            echo "==============================================="
+
+            echo "Elasticsearch schema validation completed successfully!"
+            exit 0
+        env:
+        # Basic Elasticsearch connection parameters
+        - name: ES_HOST
+          value: "cadence-release-elasticsearch.cadence-postgres-es7.svc.cluster.local"
+        - name: ES_PORT
+          value: "9200"
+        - name: ES_PROTOCOL
+          value: "http"
+        - name: VISIBILITY_INDEX
+          value: "cadence-visibility"
+        - name: ES_VERSION
+          value: "v7"
+        # Authentication parameters
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+      containers:
+      - name: cadence-frontend
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: rpc
+          containerPort: 7933
+          protocol: TCP
+        - name: grpc
+          containerPort: 7833
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /etc/cadence/config/config_template.yaml
+          subPath: config_template.yaml
+        - name: config
+          mountPath: /etc/cadence/config/dynamicconfig/config.yaml
+          subPath: dynamic_config.yaml
+        env:
+        - name: SERVICES
+          value: frontend
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        envFrom:
+        - secretRef:
+            name: cadence-release-frontend-secrets
+      volumes:
+      - name: config
+        configMap:
+          name: cadence-release-configmap
+      - name: versions-data
+        emptyDir: {}
+---
+# Source: cadence/templates/server-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cadence-release-history
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: history
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:      
+      app.kubernetes.io/name: cadence
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/component: history
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: cadence-1.1.0
+        app.kubernetes.io/name: cadence
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/version: "v1.3.6"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: history
+    spec:
+      serviceAccountName: cadence-release
+      initContainers:
+      - name: extract-schema-versions
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh"]
+        args:
+          - -c
+          - |
+            if [ -f "$VERSION_FILE" ]; then
+              default_version=$(grep 'const Version' "$VERSION_FILE" | awk -F'"' '{print $2}')
+              visibility_version=$(grep 'const VisibilityVersion' "$VERSION_FILE" | awk -F'"' '{print $2}')
+              
+              echo "DEFAULT_VERSION=$default_version" > /shared/schema-versions.env
+              echo "VISIBILITY_VERSION=$visibility_version" >> /shared/schema-versions.env
+              
+              echo "Extracted versions:"
+              echo "  DEFAULT_VERSION=$default_version"
+              echo "  VISIBILITY_VERSION=$visibility_version"
+            else
+              echo "Error: version.go file not found at $VERSION_FILE"
+              exit 1
+            fi
+        env:
+        - name: VERSION_FILE
+          value: "/etc/cadence/schema/postgres/version.go"
+        volumeMounts:
+        - name: versions-data
+          mountPath: /shared
+      - name: wait-for-schema
+        image: alpine/psql:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Waiting for versions file
+            while [ ! -f /shared/schema-versions.env ]; do
+              echo "Waiting for schema versions file..."
+              sleep 2
+            done
+            
+            # Load extracted versions
+            export $(cat /shared/schema-versions.env | xargs)
+            echo "Using extracted versions:"
+            echo "  DEFAULT_VERSION=$DEFAULT_VERSION"
+            echo "  VISIBILITY_VERSION=$VISIBILITY_VERSION"
+
+            # Build connection string based on TLS configuration
+            build_psql_cmd() {
+              local cmd="psql -h $DB_HOST -p $DB_PORT -U $DB_USER"
+              
+              # Add SSL mode if TLS is enabled
+              if [ "$TLS_ENABLED" = "true" ] && [ -n "$SSL_MODE" ]; then
+                cmd="$cmd --set=sslmode=$SSL_MODE"
+                
+                # Add SSL certificate parameters if provided
+                if [ -n "$SSL_CERTFILE" ]; then
+                  cmd="$cmd --set=sslrootcert=$SSL_CERTFILE"
+                fi
+                
+                if [ -n "$SSL_CLIENT_CERT" ]; then
+                  cmd="$cmd --set=sslcert=$SSL_CLIENT_CERT"
+                fi
+                
+                if [ -n "$SSL_CLIENT_KEY" ]; then
+                  cmd="$cmd --set=sslkey=$SSL_CLIENT_KEY"
+                fi
+              fi
+              
+              echo "$cmd"
+            }
+
+            # Wait for PostgreSQL to be ready
+            echo "Waiting for PostgreSQL to be ready..."
+            until pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER; do
+              echo 'PostgreSQL is not ready yet...'
+              sleep 5
+            done
+            echo "PostgreSQL is ready!"
+
+            # Check schema versions in both databases
+            echo "Checking schema versions..."
+            until 
+              # Check main database schema version
+              PGPASSWORD=$POSTGRES_PWD $(build_psql_cmd) -d $DB_NAME -t -c "
+                SELECT curr_version FROM schema_version WHERE db_name = '$DB_NAME';" | grep -q "$DEFAULT_VERSION" &&
+              
+              # Check visibility database schema version (only if ES is not enabled)
+              {
+                if [ "$ES_ENABLED" = "false" ]; then
+                  PGPASSWORD=$POSTGRES_PWD $(build_psql_cmd) -d $DB_VISIBILITY_NAME -t -c "
+                    SELECT curr_version FROM schema_version WHERE db_name = '$DB_VISIBILITY_NAME';" | grep -q "$VISIBILITY_VERSION"
+                else
+                  true
+                fi
+              }
+            do
+              echo 'Waiting for PostgreSQL schema to be ready...'
+              sleep 10
+            done
+            
+            echo "PostgreSQL schema is ready!"
+        env:
+        - name: ES_ENABLED
+          value: "true"
+        # Basic connection parameters
+        - name: DB_HOST
+          value: "cadence-release-postgresql.cadence-postgres-es7.svc.cluster.local"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: "cadence"
+        - name: DB_VISIBILITY_NAME
+          value: "cadence_visibility"
+        - name: DB_USER
+          value: "cadence"
+        # Authentication parameters
+        - name: POSTGRES_PWD
+          valueFrom:
+            secretKeyRef:
+              name: cadence-release-history-secrets
+              key: POSTGRES_PWD
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: versions-data
+          mountPath: /shared
+      # ElasticSearch Schema Validation Init Container
+      - name: check-elasticsearch-schema
+        image: alpine/curl:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Elasticsearch Schema Validation Script
+            # This script validates Elasticsearch connectivity and schema readiness
+
+            echo "Starting Elasticsearch schema validation..."
+
+            # Build Elasticsearch connection parameters
+            build_es_connection() {
+                # Determine protocol - allow override from values or default based on TLS
+                if [ -n "$ES_PROTOCOL" ]; then
+                    PROTOCOL="$ES_PROTOCOL"
+                elif [ "$TLS_ENABLED" = "true" ]; then
+                    PROTOCOL="https"
+                else
+                    PROTOCOL="http"
+                fi
+                
+                # Build curl options for TLS
+                CURL_OPTS=""
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    # Configure SSL verification based on host verification setting
+                    if [ "$ENABLE_HOST_VERIFICATION" = "false" ]; then
+                        CURL_OPTS="$CURL_OPTS -k"
+                    fi
+                    
+                    # Add CA certificate if provided
+                    if [ -n "$SSL_CA_FILE" ]; then
+                        CURL_OPTS="$CURL_OPTS --cacert $SSL_CA_FILE"
+                    fi
+                    
+                    # Add client certificate for mutual TLS if provided
+                    if [ -n "$SSL_CLIENT_CERT" ] && [ -n "$SSL_CLIENT_KEY" ]; then
+                        CURL_OPTS="$CURL_OPTS --cert $SSL_CLIENT_CERT --key $SSL_CLIENT_KEY"
+                    fi
+                    
+                    # Override server name if specified
+                    if [ -n "$SSL_SERVER_NAME" ]; then
+                        CURL_OPTS="$CURL_OPTS --resolve $SSL_SERVER_NAME:$ES_PORT:$ES_HOST"
+                    fi
+                    
+                    # Additional TLS options
+                    if [ "$REQUIRE_CLIENT_AUTH" = "true" ]; then
+                        # Client auth is required, ensure we have client cert
+                        if [ -z "$SSL_CLIENT_CERT" ] || [ -z "$SSL_CLIENT_KEY" ]; then
+                            echo "Error: Client authentication required but client certificate/key not provided"
+                            exit 1
+                        fi
+                    fi
+                fi
+                
+                # Add authentication if user/password provided
+                if [ -n "$ES_USER" ] && [ -n "$ES_PWD" ]; then
+                    CURL_OPTS="$CURL_OPTS -u $ES_USER:$ES_PWD"
+                fi
+                
+                # Set global variables
+                BASE_URL="$PROTOCOL://$ES_HOST:$ES_PORT"
+                
+                echo "Connecting to Elasticsearch at: $BASE_URL"
+                echo "TLS Enabled: $TLS_ENABLED"
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    echo "Host Verification: $ENABLE_HOST_VERIFICATION"
+                    echo "Client Auth Required: $REQUIRE_CLIENT_AUTH"
+                fi
+            }
+
+            # Wait for Elasticsearch to be ready
+            echo "Waiting for Elasticsearch to be ready..."
+            build_es_connection
+
+            # Check Elasticsearch health
+            until curl $CURL_OPTS -s -f "$BASE_URL/_cluster/health?wait_for_status=yellow&timeout=5s" > /dev/null; do
+                echo "Elasticsearch is not ready yet..."
+                sleep 10
+            done
+
+            echo "Elasticsearch is ready!"
+
+            # Get cluster info for debugging
+            echo "Elasticsearch cluster information:"
+            CLUSTER_INFO=$(curl $CURL_OPTS -s "$BASE_URL/")
+            if [ $? -eq 0 ]; then
+                echo "$CLUSTER_INFO" | grep -E '"cluster_name"|"version"|"number"' || echo "Could not parse cluster info"
+            else
+                echo "Warning: Could not retrieve cluster information"
+            fi
+
+            # Check if template exists and validate schema
+            echo "Checking Elasticsearch schema template..."
+            TEMPLATE_URL="$BASE_URL/_template/cadence-visibility-template"
+
+            # Wait for template to exist
+            until curl $CURL_OPTS -s -f "$TEMPLATE_URL" > /dev/null; do
+                echo "Waiting for Cadence visibility template to be ready..."
+                sleep 10
+            done
+            echo "✓ Cadence visibility template exists"
+
+            # Validate template structure
+            TEMPLATE_RESPONSE=$(curl $CURL_OPTS -s "$TEMPLATE_URL")
+            if echo "$TEMPLATE_RESPONSE" | grep -q "cadence-visibility-template"; then
+                echo "✓ Template structure is valid"
+            else
+                echo "⚠ Warning: Template structure may be invalid"
+            fi
+
+            # Check if visibility index exists
+            echo "Checking visibility index..."
+            INDEX_URL="$BASE_URL/$VISIBILITY_INDEX"
+
+            # Wait for index to exist
+            until curl $CURL_OPTS -s -f "$INDEX_URL" > /dev/null; do
+                echo "Waiting for visibility index '$VISIBILITY_INDEX' to be ready..."
+                sleep 10
+            done
+            echo "✓ Visibility index '$VISIBILITY_INDEX' exists"
+
+            # Wait for index to be healthy
+            until curl $CURL_OPTS -s -f "$INDEX_URL/_stats" > /dev/null; do
+                echo "Waiting for visibility index to be healthy..."
+                sleep 5
+            done
+
+            INDEX_STATS=$(curl $CURL_OPTS -s "$INDEX_URL/_stats")
+            echo "✓ Visibility index is accessible and healthy"
+            # Extract basic stats
+            DOC_COUNT=$(echo "$INDEX_STATS" | grep -o '"count":[0-9]*' | head -1 | cut -d':' -f2)
+            if [ -n "$DOC_COUNT" ]; then
+                echo "  - Document count: $DOC_COUNT"
+            fi
+
+            # Additional checks for different ES versions
+            echo "Performing version-specific checks for ES $ES_VERSION..."
+            case "$ES_VERSION" in
+                "v6")
+                    # Wait for _doc type mapping (ES6 compatibility)
+                    TYPE_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping/_doc"
+                    until curl $CURL_OPTS -s -f "$TYPE_URL" > /dev/null; do
+                        echo "Waiting for ES6 document type mapping..."
+                        sleep 5
+                    done
+                    echo "✓ ES6 document type mapping exists"
+                    ;;
+                "v7"|"v8")
+                    # Wait for mapping without type (ES7/8 style)
+                    MAPPING_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping"
+                    until curl $CURL_OPTS -s -f "$MAPPING_URL" > /dev/null; do
+                        echo "Waiting for ES7/8 index mapping..."
+                        sleep 5
+                    done
+                    echo "✓ ES7/8 index mapping exists"
+                    ;;
+                *)
+                    echo "⚠ Warning: Unknown ES version: $ES_VERSION"
+                    ;;
+            esac
+
+            # Final validation summary
+            echo ""
+            echo "=== Elasticsearch Schema Validation Summary ==="
+            echo "Cluster: Ready ✓"
+            echo "Template: Ready ✓"
+            echo "Index: Ready ✓"
+            echo "Mapping: Ready ✓"
+            echo "Version: $ES_VERSION"
+            echo "==============================================="
+
+            echo "Elasticsearch schema validation completed successfully!"
+            exit 0
+        env:
+        # Basic Elasticsearch connection parameters
+        - name: ES_HOST
+          value: "cadence-release-elasticsearch.cadence-postgres-es7.svc.cluster.local"
+        - name: ES_PORT
+          value: "9200"
+        - name: ES_PROTOCOL
+          value: "http"
+        - name: VISIBILITY_INDEX
+          value: "cadence-visibility"
+        - name: ES_VERSION
+          value: "v7"
+        # Authentication parameters
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+      containers:
+      - name: cadence-history
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: rpc
+          containerPort: 7934
+          protocol: TCP
+        - name: grpc
+          containerPort: 7834
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /etc/cadence/config/config_template.yaml
+          subPath: config_template.yaml
+        - name: config
+          mountPath: /etc/cadence/config/dynamicconfig/config.yaml
+          subPath: dynamic_config.yaml
+        env:
+        - name: SERVICES
+          value: history
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        envFrom:
+        - secretRef:
+            name: cadence-release-history-secrets
+      volumes:
+      - name: config
+        configMap:
+          name: cadence-release-configmap
+      - name: versions-data
+        emptyDir: {}
+---
+# Source: cadence/templates/server-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cadence-release-matching
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: matching
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:      
+      app.kubernetes.io/name: cadence
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/component: matching
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: cadence-1.1.0
+        app.kubernetes.io/name: cadence
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/version: "v1.3.6"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: matching
+    spec:
+      serviceAccountName: cadence-release
+      initContainers:
+      - name: extract-schema-versions
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh"]
+        args:
+          - -c
+          - |
+            if [ -f "$VERSION_FILE" ]; then
+              default_version=$(grep 'const Version' "$VERSION_FILE" | awk -F'"' '{print $2}')
+              visibility_version=$(grep 'const VisibilityVersion' "$VERSION_FILE" | awk -F'"' '{print $2}')
+              
+              echo "DEFAULT_VERSION=$default_version" > /shared/schema-versions.env
+              echo "VISIBILITY_VERSION=$visibility_version" >> /shared/schema-versions.env
+              
+              echo "Extracted versions:"
+              echo "  DEFAULT_VERSION=$default_version"
+              echo "  VISIBILITY_VERSION=$visibility_version"
+            else
+              echo "Error: version.go file not found at $VERSION_FILE"
+              exit 1
+            fi
+        env:
+        - name: VERSION_FILE
+          value: "/etc/cadence/schema/postgres/version.go"
+        volumeMounts:
+        - name: versions-data
+          mountPath: /shared
+      - name: wait-for-schema
+        image: alpine/psql:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Waiting for versions file
+            while [ ! -f /shared/schema-versions.env ]; do
+              echo "Waiting for schema versions file..."
+              sleep 2
+            done
+            
+            # Load extracted versions
+            export $(cat /shared/schema-versions.env | xargs)
+            echo "Using extracted versions:"
+            echo "  DEFAULT_VERSION=$DEFAULT_VERSION"
+            echo "  VISIBILITY_VERSION=$VISIBILITY_VERSION"
+
+            # Build connection string based on TLS configuration
+            build_psql_cmd() {
+              local cmd="psql -h $DB_HOST -p $DB_PORT -U $DB_USER"
+              
+              # Add SSL mode if TLS is enabled
+              if [ "$TLS_ENABLED" = "true" ] && [ -n "$SSL_MODE" ]; then
+                cmd="$cmd --set=sslmode=$SSL_MODE"
+                
+                # Add SSL certificate parameters if provided
+                if [ -n "$SSL_CERTFILE" ]; then
+                  cmd="$cmd --set=sslrootcert=$SSL_CERTFILE"
+                fi
+                
+                if [ -n "$SSL_CLIENT_CERT" ]; then
+                  cmd="$cmd --set=sslcert=$SSL_CLIENT_CERT"
+                fi
+                
+                if [ -n "$SSL_CLIENT_KEY" ]; then
+                  cmd="$cmd --set=sslkey=$SSL_CLIENT_KEY"
+                fi
+              fi
+              
+              echo "$cmd"
+            }
+
+            # Wait for PostgreSQL to be ready
+            echo "Waiting for PostgreSQL to be ready..."
+            until pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER; do
+              echo 'PostgreSQL is not ready yet...'
+              sleep 5
+            done
+            echo "PostgreSQL is ready!"
+
+            # Check schema versions in both databases
+            echo "Checking schema versions..."
+            until 
+              # Check main database schema version
+              PGPASSWORD=$POSTGRES_PWD $(build_psql_cmd) -d $DB_NAME -t -c "
+                SELECT curr_version FROM schema_version WHERE db_name = '$DB_NAME';" | grep -q "$DEFAULT_VERSION" &&
+              
+              # Check visibility database schema version (only if ES is not enabled)
+              {
+                if [ "$ES_ENABLED" = "false" ]; then
+                  PGPASSWORD=$POSTGRES_PWD $(build_psql_cmd) -d $DB_VISIBILITY_NAME -t -c "
+                    SELECT curr_version FROM schema_version WHERE db_name = '$DB_VISIBILITY_NAME';" | grep -q "$VISIBILITY_VERSION"
+                else
+                  true
+                fi
+              }
+            do
+              echo 'Waiting for PostgreSQL schema to be ready...'
+              sleep 10
+            done
+            
+            echo "PostgreSQL schema is ready!"
+        env:
+        - name: ES_ENABLED
+          value: "true"
+        # Basic connection parameters
+        - name: DB_HOST
+          value: "cadence-release-postgresql.cadence-postgres-es7.svc.cluster.local"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: "cadence"
+        - name: DB_VISIBILITY_NAME
+          value: "cadence_visibility"
+        - name: DB_USER
+          value: "cadence"
+        # Authentication parameters
+        - name: POSTGRES_PWD
+          valueFrom:
+            secretKeyRef:
+              name: cadence-release-matching-secrets
+              key: POSTGRES_PWD
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: versions-data
+          mountPath: /shared
+      # ElasticSearch Schema Validation Init Container
+      - name: check-elasticsearch-schema
+        image: alpine/curl:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Elasticsearch Schema Validation Script
+            # This script validates Elasticsearch connectivity and schema readiness
+
+            echo "Starting Elasticsearch schema validation..."
+
+            # Build Elasticsearch connection parameters
+            build_es_connection() {
+                # Determine protocol - allow override from values or default based on TLS
+                if [ -n "$ES_PROTOCOL" ]; then
+                    PROTOCOL="$ES_PROTOCOL"
+                elif [ "$TLS_ENABLED" = "true" ]; then
+                    PROTOCOL="https"
+                else
+                    PROTOCOL="http"
+                fi
+                
+                # Build curl options for TLS
+                CURL_OPTS=""
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    # Configure SSL verification based on host verification setting
+                    if [ "$ENABLE_HOST_VERIFICATION" = "false" ]; then
+                        CURL_OPTS="$CURL_OPTS -k"
+                    fi
+                    
+                    # Add CA certificate if provided
+                    if [ -n "$SSL_CA_FILE" ]; then
+                        CURL_OPTS="$CURL_OPTS --cacert $SSL_CA_FILE"
+                    fi
+                    
+                    # Add client certificate for mutual TLS if provided
+                    if [ -n "$SSL_CLIENT_CERT" ] && [ -n "$SSL_CLIENT_KEY" ]; then
+                        CURL_OPTS="$CURL_OPTS --cert $SSL_CLIENT_CERT --key $SSL_CLIENT_KEY"
+                    fi
+                    
+                    # Override server name if specified
+                    if [ -n "$SSL_SERVER_NAME" ]; then
+                        CURL_OPTS="$CURL_OPTS --resolve $SSL_SERVER_NAME:$ES_PORT:$ES_HOST"
+                    fi
+                    
+                    # Additional TLS options
+                    if [ "$REQUIRE_CLIENT_AUTH" = "true" ]; then
+                        # Client auth is required, ensure we have client cert
+                        if [ -z "$SSL_CLIENT_CERT" ] || [ -z "$SSL_CLIENT_KEY" ]; then
+                            echo "Error: Client authentication required but client certificate/key not provided"
+                            exit 1
+                        fi
+                    fi
+                fi
+                
+                # Add authentication if user/password provided
+                if [ -n "$ES_USER" ] && [ -n "$ES_PWD" ]; then
+                    CURL_OPTS="$CURL_OPTS -u $ES_USER:$ES_PWD"
+                fi
+                
+                # Set global variables
+                BASE_URL="$PROTOCOL://$ES_HOST:$ES_PORT"
+                
+                echo "Connecting to Elasticsearch at: $BASE_URL"
+                echo "TLS Enabled: $TLS_ENABLED"
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    echo "Host Verification: $ENABLE_HOST_VERIFICATION"
+                    echo "Client Auth Required: $REQUIRE_CLIENT_AUTH"
+                fi
+            }
+
+            # Wait for Elasticsearch to be ready
+            echo "Waiting for Elasticsearch to be ready..."
+            build_es_connection
+
+            # Check Elasticsearch health
+            until curl $CURL_OPTS -s -f "$BASE_URL/_cluster/health?wait_for_status=yellow&timeout=5s" > /dev/null; do
+                echo "Elasticsearch is not ready yet..."
+                sleep 10
+            done
+
+            echo "Elasticsearch is ready!"
+
+            # Get cluster info for debugging
+            echo "Elasticsearch cluster information:"
+            CLUSTER_INFO=$(curl $CURL_OPTS -s "$BASE_URL/")
+            if [ $? -eq 0 ]; then
+                echo "$CLUSTER_INFO" | grep -E '"cluster_name"|"version"|"number"' || echo "Could not parse cluster info"
+            else
+                echo "Warning: Could not retrieve cluster information"
+            fi
+
+            # Check if template exists and validate schema
+            echo "Checking Elasticsearch schema template..."
+            TEMPLATE_URL="$BASE_URL/_template/cadence-visibility-template"
+
+            # Wait for template to exist
+            until curl $CURL_OPTS -s -f "$TEMPLATE_URL" > /dev/null; do
+                echo "Waiting for Cadence visibility template to be ready..."
+                sleep 10
+            done
+            echo "✓ Cadence visibility template exists"
+
+            # Validate template structure
+            TEMPLATE_RESPONSE=$(curl $CURL_OPTS -s "$TEMPLATE_URL")
+            if echo "$TEMPLATE_RESPONSE" | grep -q "cadence-visibility-template"; then
+                echo "✓ Template structure is valid"
+            else
+                echo "⚠ Warning: Template structure may be invalid"
+            fi
+
+            # Check if visibility index exists
+            echo "Checking visibility index..."
+            INDEX_URL="$BASE_URL/$VISIBILITY_INDEX"
+
+            # Wait for index to exist
+            until curl $CURL_OPTS -s -f "$INDEX_URL" > /dev/null; do
+                echo "Waiting for visibility index '$VISIBILITY_INDEX' to be ready..."
+                sleep 10
+            done
+            echo "✓ Visibility index '$VISIBILITY_INDEX' exists"
+
+            # Wait for index to be healthy
+            until curl $CURL_OPTS -s -f "$INDEX_URL/_stats" > /dev/null; do
+                echo "Waiting for visibility index to be healthy..."
+                sleep 5
+            done
+
+            INDEX_STATS=$(curl $CURL_OPTS -s "$INDEX_URL/_stats")
+            echo "✓ Visibility index is accessible and healthy"
+            # Extract basic stats
+            DOC_COUNT=$(echo "$INDEX_STATS" | grep -o '"count":[0-9]*' | head -1 | cut -d':' -f2)
+            if [ -n "$DOC_COUNT" ]; then
+                echo "  - Document count: $DOC_COUNT"
+            fi
+
+            # Additional checks for different ES versions
+            echo "Performing version-specific checks for ES $ES_VERSION..."
+            case "$ES_VERSION" in
+                "v6")
+                    # Wait for _doc type mapping (ES6 compatibility)
+                    TYPE_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping/_doc"
+                    until curl $CURL_OPTS -s -f "$TYPE_URL" > /dev/null; do
+                        echo "Waiting for ES6 document type mapping..."
+                        sleep 5
+                    done
+                    echo "✓ ES6 document type mapping exists"
+                    ;;
+                "v7"|"v8")
+                    # Wait for mapping without type (ES7/8 style)
+                    MAPPING_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping"
+                    until curl $CURL_OPTS -s -f "$MAPPING_URL" > /dev/null; do
+                        echo "Waiting for ES7/8 index mapping..."
+                        sleep 5
+                    done
+                    echo "✓ ES7/8 index mapping exists"
+                    ;;
+                *)
+                    echo "⚠ Warning: Unknown ES version: $ES_VERSION"
+                    ;;
+            esac
+
+            # Final validation summary
+            echo ""
+            echo "=== Elasticsearch Schema Validation Summary ==="
+            echo "Cluster: Ready ✓"
+            echo "Template: Ready ✓"
+            echo "Index: Ready ✓"
+            echo "Mapping: Ready ✓"
+            echo "Version: $ES_VERSION"
+            echo "==============================================="
+
+            echo "Elasticsearch schema validation completed successfully!"
+            exit 0
+        env:
+        # Basic Elasticsearch connection parameters
+        - name: ES_HOST
+          value: "cadence-release-elasticsearch.cadence-postgres-es7.svc.cluster.local"
+        - name: ES_PORT
+          value: "9200"
+        - name: ES_PROTOCOL
+          value: "http"
+        - name: VISIBILITY_INDEX
+          value: "cadence-visibility"
+        - name: ES_VERSION
+          value: "v7"
+        # Authentication parameters
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+      containers:
+      - name: cadence-matching
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: rpc
+          containerPort: 7935
+          protocol: TCP
+        - name: grpc
+          containerPort: 7835
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /etc/cadence/config/config_template.yaml
+          subPath: config_template.yaml
+        - name: config
+          mountPath: /etc/cadence/config/dynamicconfig/config.yaml
+          subPath: dynamic_config.yaml
+        env:
+        - name: SERVICES
+          value: matching
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        envFrom:
+        - secretRef:
+            name: cadence-release-matching-secrets
+      volumes:
+      - name: config
+        configMap:
+          name: cadence-release-configmap
+      - name: versions-data
+        emptyDir: {}
+---
+# Source: cadence/templates/server-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cadence-release-worker
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:      
+      app.kubernetes.io/name: cadence
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: cadence-1.1.0
+        app.kubernetes.io/name: cadence
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/version: "v1.3.6"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: worker
+    spec:
+      serviceAccountName: cadence-release
+      initContainers:
+      - name: extract-schema-versions
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh"]
+        args:
+          - -c
+          - |
+            if [ -f "$VERSION_FILE" ]; then
+              default_version=$(grep 'const Version' "$VERSION_FILE" | awk -F'"' '{print $2}')
+              visibility_version=$(grep 'const VisibilityVersion' "$VERSION_FILE" | awk -F'"' '{print $2}')
+              
+              echo "DEFAULT_VERSION=$default_version" > /shared/schema-versions.env
+              echo "VISIBILITY_VERSION=$visibility_version" >> /shared/schema-versions.env
+              
+              echo "Extracted versions:"
+              echo "  DEFAULT_VERSION=$default_version"
+              echo "  VISIBILITY_VERSION=$visibility_version"
+            else
+              echo "Error: version.go file not found at $VERSION_FILE"
+              exit 1
+            fi
+        env:
+        - name: VERSION_FILE
+          value: "/etc/cadence/schema/postgres/version.go"
+        volumeMounts:
+        - name: versions-data
+          mountPath: /shared
+      - name: wait-for-schema
+        image: alpine/psql:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Waiting for versions file
+            while [ ! -f /shared/schema-versions.env ]; do
+              echo "Waiting for schema versions file..."
+              sleep 2
+            done
+            
+            # Load extracted versions
+            export $(cat /shared/schema-versions.env | xargs)
+            echo "Using extracted versions:"
+            echo "  DEFAULT_VERSION=$DEFAULT_VERSION"
+            echo "  VISIBILITY_VERSION=$VISIBILITY_VERSION"
+
+            # Build connection string based on TLS configuration
+            build_psql_cmd() {
+              local cmd="psql -h $DB_HOST -p $DB_PORT -U $DB_USER"
+              
+              # Add SSL mode if TLS is enabled
+              if [ "$TLS_ENABLED" = "true" ] && [ -n "$SSL_MODE" ]; then
+                cmd="$cmd --set=sslmode=$SSL_MODE"
+                
+                # Add SSL certificate parameters if provided
+                if [ -n "$SSL_CERTFILE" ]; then
+                  cmd="$cmd --set=sslrootcert=$SSL_CERTFILE"
+                fi
+                
+                if [ -n "$SSL_CLIENT_CERT" ]; then
+                  cmd="$cmd --set=sslcert=$SSL_CLIENT_CERT"
+                fi
+                
+                if [ -n "$SSL_CLIENT_KEY" ]; then
+                  cmd="$cmd --set=sslkey=$SSL_CLIENT_KEY"
+                fi
+              fi
+              
+              echo "$cmd"
+            }
+
+            # Wait for PostgreSQL to be ready
+            echo "Waiting for PostgreSQL to be ready..."
+            until pg_isready -h $DB_HOST -p $DB_PORT -U $DB_USER; do
+              echo 'PostgreSQL is not ready yet...'
+              sleep 5
+            done
+            echo "PostgreSQL is ready!"
+
+            # Check schema versions in both databases
+            echo "Checking schema versions..."
+            until 
+              # Check main database schema version
+              PGPASSWORD=$POSTGRES_PWD $(build_psql_cmd) -d $DB_NAME -t -c "
+                SELECT curr_version FROM schema_version WHERE db_name = '$DB_NAME';" | grep -q "$DEFAULT_VERSION" &&
+              
+              # Check visibility database schema version (only if ES is not enabled)
+              {
+                if [ "$ES_ENABLED" = "false" ]; then
+                  PGPASSWORD=$POSTGRES_PWD $(build_psql_cmd) -d $DB_VISIBILITY_NAME -t -c "
+                    SELECT curr_version FROM schema_version WHERE db_name = '$DB_VISIBILITY_NAME';" | grep -q "$VISIBILITY_VERSION"
+                else
+                  true
+                fi
+              }
+            do
+              echo 'Waiting for PostgreSQL schema to be ready...'
+              sleep 10
+            done
+            
+            echo "PostgreSQL schema is ready!"
+        env:
+        - name: ES_ENABLED
+          value: "true"
+        # Basic connection parameters
+        - name: DB_HOST
+          value: "cadence-release-postgresql.cadence-postgres-es7.svc.cluster.local"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: "cadence"
+        - name: DB_VISIBILITY_NAME
+          value: "cadence_visibility"
+        - name: DB_USER
+          value: "cadence"
+        # Authentication parameters
+        - name: POSTGRES_PWD
+          valueFrom:
+            secretKeyRef:
+              name: cadence-release-worker-secrets
+              key: POSTGRES_PWD
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+        volumeMounts:
+        - name: versions-data
+          mountPath: /shared
+      # ElasticSearch Schema Validation Init Container
+      - name: check-elasticsearch-schema
+        image: alpine/curl:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Elasticsearch Schema Validation Script
+            # This script validates Elasticsearch connectivity and schema readiness
+
+            echo "Starting Elasticsearch schema validation..."
+
+            # Build Elasticsearch connection parameters
+            build_es_connection() {
+                # Determine protocol - allow override from values or default based on TLS
+                if [ -n "$ES_PROTOCOL" ]; then
+                    PROTOCOL="$ES_PROTOCOL"
+                elif [ "$TLS_ENABLED" = "true" ]; then
+                    PROTOCOL="https"
+                else
+                    PROTOCOL="http"
+                fi
+                
+                # Build curl options for TLS
+                CURL_OPTS=""
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    # Configure SSL verification based on host verification setting
+                    if [ "$ENABLE_HOST_VERIFICATION" = "false" ]; then
+                        CURL_OPTS="$CURL_OPTS -k"
+                    fi
+                    
+                    # Add CA certificate if provided
+                    if [ -n "$SSL_CA_FILE" ]; then
+                        CURL_OPTS="$CURL_OPTS --cacert $SSL_CA_FILE"
+                    fi
+                    
+                    # Add client certificate for mutual TLS if provided
+                    if [ -n "$SSL_CLIENT_CERT" ] && [ -n "$SSL_CLIENT_KEY" ]; then
+                        CURL_OPTS="$CURL_OPTS --cert $SSL_CLIENT_CERT --key $SSL_CLIENT_KEY"
+                    fi
+                    
+                    # Override server name if specified
+                    if [ -n "$SSL_SERVER_NAME" ]; then
+                        CURL_OPTS="$CURL_OPTS --resolve $SSL_SERVER_NAME:$ES_PORT:$ES_HOST"
+                    fi
+                    
+                    # Additional TLS options
+                    if [ "$REQUIRE_CLIENT_AUTH" = "true" ]; then
+                        # Client auth is required, ensure we have client cert
+                        if [ -z "$SSL_CLIENT_CERT" ] || [ -z "$SSL_CLIENT_KEY" ]; then
+                            echo "Error: Client authentication required but client certificate/key not provided"
+                            exit 1
+                        fi
+                    fi
+                fi
+                
+                # Add authentication if user/password provided
+                if [ -n "$ES_USER" ] && [ -n "$ES_PWD" ]; then
+                    CURL_OPTS="$CURL_OPTS -u $ES_USER:$ES_PWD"
+                fi
+                
+                # Set global variables
+                BASE_URL="$PROTOCOL://$ES_HOST:$ES_PORT"
+                
+                echo "Connecting to Elasticsearch at: $BASE_URL"
+                echo "TLS Enabled: $TLS_ENABLED"
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    echo "Host Verification: $ENABLE_HOST_VERIFICATION"
+                    echo "Client Auth Required: $REQUIRE_CLIENT_AUTH"
+                fi
+            }
+
+            # Wait for Elasticsearch to be ready
+            echo "Waiting for Elasticsearch to be ready..."
+            build_es_connection
+
+            # Check Elasticsearch health
+            until curl $CURL_OPTS -s -f "$BASE_URL/_cluster/health?wait_for_status=yellow&timeout=5s" > /dev/null; do
+                echo "Elasticsearch is not ready yet..."
+                sleep 10
+            done
+
+            echo "Elasticsearch is ready!"
+
+            # Get cluster info for debugging
+            echo "Elasticsearch cluster information:"
+            CLUSTER_INFO=$(curl $CURL_OPTS -s "$BASE_URL/")
+            if [ $? -eq 0 ]; then
+                echo "$CLUSTER_INFO" | grep -E '"cluster_name"|"version"|"number"' || echo "Could not parse cluster info"
+            else
+                echo "Warning: Could not retrieve cluster information"
+            fi
+
+            # Check if template exists and validate schema
+            echo "Checking Elasticsearch schema template..."
+            TEMPLATE_URL="$BASE_URL/_template/cadence-visibility-template"
+
+            # Wait for template to exist
+            until curl $CURL_OPTS -s -f "$TEMPLATE_URL" > /dev/null; do
+                echo "Waiting for Cadence visibility template to be ready..."
+                sleep 10
+            done
+            echo "✓ Cadence visibility template exists"
+
+            # Validate template structure
+            TEMPLATE_RESPONSE=$(curl $CURL_OPTS -s "$TEMPLATE_URL")
+            if echo "$TEMPLATE_RESPONSE" | grep -q "cadence-visibility-template"; then
+                echo "✓ Template structure is valid"
+            else
+                echo "⚠ Warning: Template structure may be invalid"
+            fi
+
+            # Check if visibility index exists
+            echo "Checking visibility index..."
+            INDEX_URL="$BASE_URL/$VISIBILITY_INDEX"
+
+            # Wait for index to exist
+            until curl $CURL_OPTS -s -f "$INDEX_URL" > /dev/null; do
+                echo "Waiting for visibility index '$VISIBILITY_INDEX' to be ready..."
+                sleep 10
+            done
+            echo "✓ Visibility index '$VISIBILITY_INDEX' exists"
+
+            # Wait for index to be healthy
+            until curl $CURL_OPTS -s -f "$INDEX_URL/_stats" > /dev/null; do
+                echo "Waiting for visibility index to be healthy..."
+                sleep 5
+            done
+
+            INDEX_STATS=$(curl $CURL_OPTS -s "$INDEX_URL/_stats")
+            echo "✓ Visibility index is accessible and healthy"
+            # Extract basic stats
+            DOC_COUNT=$(echo "$INDEX_STATS" | grep -o '"count":[0-9]*' | head -1 | cut -d':' -f2)
+            if [ -n "$DOC_COUNT" ]; then
+                echo "  - Document count: $DOC_COUNT"
+            fi
+
+            # Additional checks for different ES versions
+            echo "Performing version-specific checks for ES $ES_VERSION..."
+            case "$ES_VERSION" in
+                "v6")
+                    # Wait for _doc type mapping (ES6 compatibility)
+                    TYPE_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping/_doc"
+                    until curl $CURL_OPTS -s -f "$TYPE_URL" > /dev/null; do
+                        echo "Waiting for ES6 document type mapping..."
+                        sleep 5
+                    done
+                    echo "✓ ES6 document type mapping exists"
+                    ;;
+                "v7"|"v8")
+                    # Wait for mapping without type (ES7/8 style)
+                    MAPPING_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping"
+                    until curl $CURL_OPTS -s -f "$MAPPING_URL" > /dev/null; do
+                        echo "Waiting for ES7/8 index mapping..."
+                        sleep 5
+                    done
+                    echo "✓ ES7/8 index mapping exists"
+                    ;;
+                *)
+                    echo "⚠ Warning: Unknown ES version: $ES_VERSION"
+                    ;;
+            esac
+
+            # Final validation summary
+            echo ""
+            echo "=== Elasticsearch Schema Validation Summary ==="
+            echo "Cluster: Ready ✓"
+            echo "Template: Ready ✓"
+            echo "Index: Ready ✓"
+            echo "Mapping: Ready ✓"
+            echo "Version: $ES_VERSION"
+            echo "==============================================="
+
+            echo "Elasticsearch schema validation completed successfully!"
+            exit 0
+        env:
+        # Basic Elasticsearch connection parameters
+        - name: ES_HOST
+          value: "cadence-release-elasticsearch.cadence-postgres-es7.svc.cluster.local"
+        - name: ES_PORT
+          value: "9200"
+        - name: ES_PROTOCOL
+          value: "http"
+        - name: VISIBILITY_INDEX
+          value: "cadence-visibility"
+        - name: ES_VERSION
+          value: "v7"
+        # Authentication parameters
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+      containers:
+      - name: cadence-worker
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: rpc
+          containerPort: 7939
+          protocol: TCP
+        - name: metrics
+          containerPort: 9090
+          protocol: TCP
+        volumeMounts:
+        - name: config
+          mountPath: /etc/cadence/config/config_template.yaml
+          subPath: config_template.yaml
+        - name: config
+          mountPath: /etc/cadence/config/dynamicconfig/config.yaml
+          subPath: dynamic_config.yaml
+        env:
+        - name: SERVICES
+          value: worker
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        envFrom:
+        - secretRef:
+            name: cadence-release-worker-secrets
+      volumes:
+      - name: config
+        configMap:
+          name: cadence-release-configmap
+      - name: versions-data
+        emptyDir: {}
+---
+# Source: cadence/templates/web-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cadence-release-web
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: web
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:      
+      app.kubernetes.io/name: cadence
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: cadence-1.1.0
+        app.kubernetes.io/name: cadence
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/version: "v1.3.6"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: web
+    spec:
+      serviceAccountName: cadence-release
+      initContainers:
+      - name: wait-frontend
+        image: "busybox:latest"
+        imagePullPolicy: IfNotPresent
+        command: ['sh', '-c']
+        args:
+        - |
+          HOST=$(echo "cadence-release-frontend.cadence-postgres-es7.svc.cluster.local:7833" | cut -d: -f1)
+          PORT=$(echo "cadence-release-frontend.cadence-postgres-es7.svc.cluster.local:7833" | cut -d: -f2)
+          until nc -z $HOST $PORT; do 
+            echo "waiting for frontend at $HOST:$PORT..."
+            sleep 2
+          done
+          echo "frontend is ready!"
+      containers:
+      - name: cadence-web
+        image: docker.io/ubercadence/web:v4.0.11
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8088
+          protocol: TCP
+        env:
+        - name: CADENCE_GRPC_PEERS
+          value: cadence-release-frontend.cadence-postgres-es7.svc.cluster.local:7833
+        - name: CADENCE_WEB_PORT
+          value: "8088"
+---
+# Source: cadence/charts/elasticsearch/templates/master/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cadence-release-elasticsearch-master
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: elasticsearch
+    app.kubernetes.io/version: 8.18.0
+    helm.sh/chart: elasticsearch-21.6.3
+    app.kubernetes.io/component: master
+    ## Istio Labels: https://istio.io/docs/ops/deployment/requirements/
+    app: master
+spec:
+  replicas: 1
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: elasticsearch
+      app.kubernetes.io/component: master
+  serviceName: cadence-release-elasticsearch-master-hl
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: elasticsearch
+        app.kubernetes.io/version: 8.18.0
+        helm.sh/chart: elasticsearch-21.6.3
+        app.kubernetes.io/component: master
+        ## Istio Labels: https://istio.io/docs/ops/deployment/requirements/
+        app: master
+      annotations:
+    spec:
+      serviceAccountName: cadence-release-elasticsearch-master
+      
+      automountServiceAccountToken: false
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        supplementalGroups: []
+        sysctls: []
+      containers:
+        - name: elasticsearch
+          image: docker.io/bitnamilegacy/elasticsearch:7.17.23
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: ELASTICSEARCH_IS_DEDICATED_NODE
+              value: "no"
+            - name: ELASTICSEARCH_NODE_ROLES
+              value: "master"
+            - name: ELASTICSEARCH_TRANSPORT_PORT_NUMBER
+              value: "9300"
+            - name: ELASTICSEARCH_HTTP_PORT_NUMBER
+              value: "9200"
+            - name: ELASTICSEARCH_CLUSTER_NAME
+              value: "elastic"
+            
+            - name: ELASTICSEARCH_HEAP_SIZE
+              value: "128m"
+          ports:
+            - name: rest-api
+              containerPort: 9200
+            - name: transport
+              containerPort: 9300
+          livenessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 180
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            tcpSocket:
+              port: rest-api
+          readinessProbe:
+            failureThreshold: 5
+            initialDelaySeconds: 90
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /opt/bitnami/scripts/elasticsearch/healthcheck.sh
+          resources:
+            limits:
+              cpu: 2
+              memory: 2048Mi
+            requests:
+              cpu: 1
+              memory: 1024Mi
+          volumeMounts:
+            - name: empty-dir
+              mountPath: /tmp
+              subPath: tmp-dir
+            - name: empty-dir
+              mountPath: /opt/bitnami/elasticsearch/config
+              subPath: app-conf-dir
+            - name: empty-dir
+              mountPath: /opt/bitnami/elasticsearch/tmp
+              subPath: app-tmp-dir
+            - name: empty-dir
+              mountPath: /opt/bitnami/elasticsearch/logs
+              subPath: app-logs-dir
+            - name: empty-dir
+              mountPath: /opt/bitnami/elasticsearch/plugins
+              subPath: app-plugins-dir
+            - name: empty-dir
+              mountPath: /bitnami/elasticsearch
+              subPath: app-volume-dir
+            - name: data
+              mountPath: /bitnami/elasticsearch/data
+      volumes:
+        - name: empty-dir
+          emptyDir: {}
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: "data"
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+---
+# Source: cadence/charts/kafka/templates/broker/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cadence-release-kafka-broker
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: broker
+    app.kubernetes.io/part-of: kafka
+spec:
+  podManagementPolicy: Parallel
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: kafka
+      app.kubernetes.io/component: broker
+      app.kubernetes.io/part-of: kafka
+  serviceName: cadence-release-kafka-broker-headless
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: kafka
+        app.kubernetes.io/version: 3.8.1
+        helm.sh/chart: kafka-30.1.8
+        app.kubernetes.io/component: broker
+        app.kubernetes.io/part-of: kafka
+      annotations:
+        checksum/configuration: a05ab659e2bb729f8cc4bf7b946bdcb7b8eb8d68668a1a8b44f1c00fe5501771
+    spec:
+      
+      automountServiceAccountToken: false
+      hostNetwork: false
+      hostIPC: false
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: cadence-release
+                    app.kubernetes.io/name: kafka
+                    app.kubernetes.io/component: broker
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        runAsUser: 1001
+        seccompProfile:
+          type: RuntimeDefault
+        supplementalGroups: []
+        sysctls: []
+      serviceAccountName: cadence-release-kafka
+      enableServiceLinks: true
+      initContainers:
+        - name: kafka-init
+          image: docker.io/bitnamilegacy/kafka:3.8.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+          resources:
+            limits: {}
+            requests: {} 
+          command:
+            - /bin/bash
+          args:
+            - -ec
+            - |
+              /scripts/kafka-init.sh
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                    fieldPath: metadata.name
+            - name: KAFKA_VOLUME_DIR
+              value: "/bitnami/kafka"
+            - name: KAFKA_MIN_ID
+              value: "100"
+          volumeMounts:
+            - name: data
+              mountPath: /bitnami/kafka
+            - name: kafka-config
+              mountPath: /config
+            - name: kafka-configmaps
+              mountPath: /configmaps
+            - name: kafka-secret-config
+              mountPath: /secret-config
+            - name: scripts
+              mountPath: /scripts
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: kafka
+          image: docker.io/bitnamilegacy/kafka:3.8.0
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xmx1024m -Xms1024m"
+            - name: KAFKA_KRAFT_CLUSTER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cadence-release-kafka-kraft-cluster-id
+                  key: kraft-cluster-id
+          ports:
+            - name: client
+              containerPort: 9092
+            - name: interbroker
+              containerPort: 9094
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - pgrep
+                - -f
+                - kafka
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            tcpSocket:
+              port: "client"
+          resources:
+            limits:
+              cpu: 1
+              memory: 2Gi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /bitnami/kafka
+            - name: logs
+              mountPath: /opt/bitnami/kafka/logs
+            - name: kafka-config
+              mountPath: /opt/bitnami/kafka/config/server.properties
+              subPath: server.properties
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: kafka-configmaps
+          configMap:
+            name: cadence-release-kafka-broker-configuration
+        - name: kafka-secret-config
+          emptyDir: {}
+        - name: kafka-config
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: scripts
+          configMap:
+            name: cadence-release-kafka-scripts
+            defaultMode: 493
+        - name: logs
+          emptyDir: {}
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+---
+# Source: cadence/charts/kafka/templates/controller-eligible/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cadence-release-kafka-controller
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kafka
+    app.kubernetes.io/version: 3.8.1
+    helm.sh/chart: kafka-30.1.8
+    app.kubernetes.io/component: controller-eligible
+    app.kubernetes.io/part-of: kafka
+spec:
+  podManagementPolicy: Parallel
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: kafka
+      app.kubernetes.io/component: controller-eligible
+      app.kubernetes.io/part-of: kafka
+  serviceName: cadence-release-kafka-controller-headless
+  updateStrategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: kafka
+        app.kubernetes.io/version: 3.8.1
+        helm.sh/chart: kafka-30.1.8
+        app.kubernetes.io/component: controller-eligible
+        app.kubernetes.io/part-of: kafka
+      annotations:
+        checksum/configuration: 308be6eb2dfd9e094de7d955f617feb7edf5308260f15e77ebdf52d3d1e63b68
+    spec:
+      
+      automountServiceAccountToken: false
+      hostNetwork: false
+      hostIPC: false
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: cadence-release
+                    app.kubernetes.io/name: kafka
+                    app.kubernetes.io/component: controller-eligible
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        runAsUser: 1001
+        seccompProfile:
+          type: RuntimeDefault
+        supplementalGroups: []
+        sysctls: []
+      serviceAccountName: cadence-release-kafka
+      enableServiceLinks: true
+      initContainers:
+        - name: kafka-init
+          image: docker.io/bitnamilegacy/kafka:3.8.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+          resources:
+            limits: {}
+            requests: {} 
+          command:
+            - /bin/bash
+          args:
+            - -ec
+            - |
+              /scripts/kafka-init.sh
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: MY_POD_NAME
+              valueFrom:
+                fieldRef:
+                    fieldPath: metadata.name
+            - name: KAFKA_VOLUME_DIR
+              value: "/bitnami/kafka"
+            - name: KAFKA_MIN_ID
+              value: "0"
+          volumeMounts:
+            - name: data
+              mountPath: /bitnami/kafka
+            - name: kafka-config
+              mountPath: /config
+            - name: kafka-configmaps
+              mountPath: /configmaps
+            - name: kafka-secret-config
+              mountPath: /secret-config
+            - name: scripts
+              mountPath: /scripts
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        - name: kafka
+          image: docker.io/bitnamilegacy/kafka:3.8.0
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: KAFKA_HEAP_OPTS
+              value: "-Xmx1024m -Xms1024m"
+            - name: KAFKA_KRAFT_CLUSTER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cadence-release-kafka-kraft-cluster-id
+                  key: kraft-cluster-id
+          ports:
+            - name: controller
+              containerPort: 9093
+            - name: client
+              containerPort: 9092
+            - name: interbroker
+              containerPort: 9094
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - pgrep
+                - -f
+                - kafka
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            tcpSocket:
+              port: "controller"
+          resources:
+            limits:
+              cpu: 1
+              memory: 2Gi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /bitnami/kafka
+            - name: logs
+              mountPath: /opt/bitnami/kafka/logs
+            - name: kafka-config
+              mountPath: /opt/bitnami/kafka/config/server.properties
+              subPath: server.properties
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: kafka-configmaps
+          configMap:
+            name: cadence-release-kafka-controller-configuration
+        - name: kafka-secret-config
+          emptyDir: {}
+        - name: kafka-config
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: scripts
+          configMap:
+            name: cadence-release-kafka-scripts
+            defaultMode: 493
+        - name: logs
+          emptyDir: {}
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+---
+# Source: cadence/charts/postgresql/templates/primary/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: cadence-release-postgresql
+  namespace: "cadence-postgres-es7"
+  labels:
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: postgresql
+    app.kubernetes.io/version: 17.6.0
+    helm.sh/chart: postgresql-16.7.27
+    app.kubernetes.io/component: primary
+spec:
+  replicas: 1
+  serviceName: cadence-release-postgresql-hl
+  updateStrategy:
+    rollingUpdate: {}
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: cadence-release
+      app.kubernetes.io/name: postgresql
+      app.kubernetes.io/component: primary
+  template:
+    metadata:
+      name: cadence-release-postgresql
+      labels:
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: postgresql
+        app.kubernetes.io/version: 17.6.0
+        helm.sh/chart: postgresql-16.7.27
+        app.kubernetes.io/component: primary
+    spec:
+      serviceAccountName: cadence-release-postgresql
+      
+      automountServiceAccountToken: false
+      affinity:
+        podAffinity:
+          
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: cadence-release
+                    app.kubernetes.io/name: postgresql
+                    app.kubernetes.io/component: primary
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        nodeAffinity:
+          
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: Always
+        supplementalGroups: []
+        sysctls: []
+      hostNetwork: false
+      hostIPC: false
+      containers:
+        - name: postgresql
+          image: docker.io/bitnamilegacy/postgresql:16.4.0
+          imagePullPolicy: "IfNotPresent"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1001
+            runAsNonRoot: true
+            runAsUser: 1001
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: BITNAMI_DEBUG
+              value: "false"
+            - name: POSTGRESQL_PORT_NUMBER
+              value: "5432"
+            - name: POSTGRESQL_VOLUME_DIR
+              value: "/bitnami/postgresql"
+            - name: PGDATA
+              value: "/bitnami/postgresql/data"
+            # Authentication
+            - name: POSTGRES_USER
+              value: "cadence"
+            - name: POSTGRES_PASSWORD_FILE
+              value: /opt/bitnami/postgresql/secrets/password
+            - name: POSTGRES_POSTGRES_PASSWORD_FILE
+              value: /opt/bitnami/postgresql/secrets/postgres-password
+            - name: POSTGRES_DATABASE
+              value: "cadence"
+            # LDAP
+            - name: POSTGRESQL_ENABLE_LDAP
+              value: "no"
+            # TLS
+            - name: POSTGRESQL_ENABLE_TLS
+              value: "no"
+            # Audit
+            - name: POSTGRESQL_LOG_HOSTNAME
+              value: "false"
+            - name: POSTGRESQL_LOG_CONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_LOG_DISCONNECTIONS
+              value: "false"
+            - name: POSTGRESQL_PGAUDIT_LOG_CATALOG
+              value: "off"
+            # Others
+            - name: POSTGRESQL_CLIENT_MIN_MESSAGES
+              value: "error"
+            - name: POSTGRESQL_SHARED_PRELOAD_LIBRARIES
+              value: "pgaudit"
+          ports:
+            - name: tcp-postgresql
+              containerPort: 5432
+          livenessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - exec pg_isready -U "cadence" -d "dbname=cadence" -h 127.0.0.1 -p 5432
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - -e
+                - |
+                  exec pg_isready -U "cadence" -d "dbname=cadence" -h 127.0.0.1 -p 5432
+                  [ -f /opt/bitnami/postgresql/tmp/.initialized ] || [ -f /bitnami/postgresql/.initialized ]
+          resources:
+            limits:
+              cpu: 150m
+              ephemeral-storage: 2Gi
+              memory: 192Mi
+            requests:
+              cpu: 100m
+              ephemeral-storage: 50Mi
+              memory: 128Mi
+          volumeMounts:
+            - name: empty-dir
+              mountPath: /tmp
+              subPath: tmp-dir
+            - name: empty-dir
+              mountPath: /opt/bitnami/postgresql/conf
+              subPath: app-conf-dir
+            - name: empty-dir
+              mountPath: /opt/bitnami/postgresql/tmp
+              subPath: app-tmp-dir
+            - name: custom-init-scripts
+              mountPath: /docker-entrypoint-initdb.d/
+            - name: postgresql-password
+              mountPath: /opt/bitnami/postgresql/secrets/
+            - name: dshm
+              mountPath: /dev/shm
+            - name: data
+              mountPath: /bitnami/postgresql
+      volumes:
+        - name: empty-dir
+          emptyDir: {}
+        - name: postgresql-password
+          secret:
+            secretName: cadence-release-postgresql
+        - name: custom-init-scripts
+          configMap:
+            name: cadence-release-postgresql-init-scripts
+        - name: dshm
+          emptyDir:
+            medium: Memory
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+          - "ReadWriteOnce"
+        resources:
+          requests:
+            storage: "8Gi"
+---
+# Source: cadence/templates/schema-elasticsearch-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cadence-release-schema-elasticsearch
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: schema-elasticsearch
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: cadence-1.1.0
+        app.kubernetes.io/name: cadence
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/version: "v1.3.6"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: schema-elasticsearch
+    spec:
+      serviceAccountName: cadence-release
+      restartPolicy: OnFailure
+      initContainers:
+      - name: wait-for-elasticsearch
+        image: alpine/curl:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            echo "Starting Elasticsearch readiness check..."
+
+            # Build Elasticsearch connection parameters
+            build_es_connection() {
+                # Determine protocol - allow override from values or default based on TLS
+                if [ -n "$ES_PROTOCOL" ]; then
+                    PROTOCOL="$ES_PROTOCOL"
+                elif [ "$TLS_ENABLED" = "true" ]; then
+                    PROTOCOL="https"
+                else
+                    PROTOCOL="http"
+                fi
+                
+                # Build curl options for TLS
+                CURL_OPTS=""
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    # Configure SSL verification based on host verification setting
+                    if [ "$ENABLE_HOST_VERIFICATION" = "false" ]; then
+                        CURL_OPTS="$CURL_OPTS -k"
+                    fi
+                    
+                    # Add CA certificate if provided
+                    if [ -n "$SSL_CA_FILE" ]; then
+                        CURL_OPTS="$CURL_OPTS --cacert $SSL_CA_FILE"
+                    fi
+                    
+                    # Add client certificate for mutual TLS if provided
+                    if [ -n "$SSL_CLIENT_CERT" ] && [ -n "$SSL_CLIENT_KEY" ]; then
+                        CURL_OPTS="$CURL_OPTS --cert $SSL_CLIENT_CERT --key $SSL_CLIENT_KEY"
+                    fi
+                    
+                    # Override server name if specified
+                    if [ -n "$SSL_SERVER_NAME" ]; then
+                        CURL_OPTS="$CURL_OPTS --resolve $SSL_SERVER_NAME:$ES_PORT:$ES_HOST"
+                    fi
+                    
+                    # Additional TLS options
+                    if [ "$REQUIRE_CLIENT_AUTH" = "true" ]; then
+                        # Client auth is required, ensure we have client cert
+                        if [ -z "$SSL_CLIENT_CERT" ] || [ -z "$SSL_CLIENT_KEY" ]; then
+                            echo "Error: Client authentication required but client certificate/key not provided"
+                            exit 1
+                        fi
+                    fi
+                fi
+                
+                # Add authentication if user/password provided
+                if [ -n "$ES_USER" ] && [ -n "$ES_PWD" ]; then
+                    CURL_OPTS="$CURL_OPTS -u $ES_USER:$ES_PWD"
+                fi
+                
+                # Set global variables
+                BASE_URL="$PROTOCOL://$ES_HOST:$ES_PORT"
+                
+                echo "Connecting to Elasticsearch at: $BASE_URL"
+                echo "TLS Enabled: $TLS_ENABLED"
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    echo "Host Verification: $ENABLE_HOST_VERIFICATION"
+                    echo "Client Auth Required: $REQUIRE_CLIENT_AUTH"
+                fi
+            }
+
+            # Wait for Elasticsearch to be ready
+            echo "Waiting for Elasticsearch to be ready..."
+            build_es_connection
+
+            # Check Elasticsearch health
+            until curl $CURL_OPTS -s -f "$BASE_URL/_cluster/health?wait_for_status=yellow&timeout=5s" > /dev/null; do
+                echo "Elasticsearch is not ready yet..."
+                sleep 10
+            done
+
+            echo "Elasticsearch is ready!"
+        env:
+        # Basic Elasticsearch connection parameters
+        - name: ES_HOST
+          value: "cadence-release-elasticsearch.cadence-postgres-es7.svc.cluster.local"
+        - name: ES_PORT
+          value: "9200"
+        - name: ES_PROTOCOL
+          value: "http"
+        # Authentication parameters
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+        volumeMounts:
+      containers:
+      - name: cadence-schema-elasticsearch
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            set -e
+            echo "Starting ElasticSearch schema setup..."
+            echo "=== Installing ElasticSearch Schema ==="
+
+            # Build Elasticsearch connection parameters
+            build_es_connection() {
+                # Determine protocol - allow override from values or default based on TLS
+                if [ -n "$ES_PROTOCOL" ]; then
+                    PROTOCOL="$ES_PROTOCOL"
+                elif [ "$TLS_ENABLED" = "true" ]; then
+                    PROTOCOL="https"
+                else
+                    PROTOCOL="http"
+                fi
+                
+                # Build curl options for TLS
+                CURL_OPTS=""
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    # Configure SSL verification based on host verification setting
+                    if [ "$ENABLE_HOST_VERIFICATION" = "false" ]; then
+                        CURL_OPTS="$CURL_OPTS -k"
+                    fi
+                    
+                    # Add CA certificate if provided
+                    if [ -n "$SSL_CA_FILE" ]; then
+                        CURL_OPTS="$CURL_OPTS --cacert $SSL_CA_FILE"
+                    fi
+                    
+                    # Add client certificate for mutual TLS if provided
+                    if [ -n "$SSL_CLIENT_CERT" ] && [ -n "$SSL_CLIENT_KEY" ]; then
+                        CURL_OPTS="$CURL_OPTS --cert $SSL_CLIENT_CERT --key $SSL_CLIENT_KEY"
+                    fi
+                    
+                    # Override server name if specified
+                    if [ -n "$SSL_SERVER_NAME" ]; then
+                        CURL_OPTS="$CURL_OPTS --resolve $SSL_SERVER_NAME:$ES_PORT:$ES_HOST"
+                    fi
+                fi
+                
+                # Add authentication if user/password provided
+                if [ -n "$ES_USER" ] && [ -n "$ES_PWD" ]; then
+                    CURL_OPTS="$CURL_OPTS -u $ES_USER:$ES_PWD"
+                fi
+                
+                # Set global variables
+                BASE_URL="$PROTOCOL://$ES_HOST:$ES_PORT"
+                
+                echo "Connecting to Elasticsearch at: $BASE_URL"
+                echo "TLS Enabled: $TLS_ENABLED"
+                if [ "$TLS_ENABLED" = "true" ]; then
+                    echo "Host Verification: $ENABLE_HOST_VERIFICATION"
+                    echo "Client Auth Required: $REQUIRE_CLIENT_AUTH"
+                fi
+            }
+
+            # Initialize connection parameters
+            build_es_connection
+
+            # Determine schema file path based on ES version
+            case "$ES_VERSION" in
+                "v6")
+                    SCHEMA_FILE="$CADENCE_HOME/schema/elasticsearch/v6/visibility/index_template.json"
+                    ;;
+                "v7")
+                    SCHEMA_FILE="$CADENCE_HOME/schema/elasticsearch/v7/visibility/index_template.json"
+                    ;;
+                *)
+                    echo "Error: Unsupported Elasticsearch version: $ES_VERSION"
+                    echo "Supported versions: v6, v7, v8 (in values should be v7)"
+                    exit 1
+                    ;;
+            esac
+
+            echo "Using schema file: $SCHEMA_FILE"
+            echo "Elasticsearch version: $ES_VERSION"
+
+            # Check if schema file exists
+            if [ ! -f "$SCHEMA_FILE" ]; then
+                echo "Error: Schema file not found: $SCHEMA_FILE"
+                echo "Available schema files:"
+                find $CADENCE_HOME/schema/elasticsearch -name "*.json" -type f || echo "No schema files found"
+                exit 1
+            fi
+
+            # Step 1: Install template
+            echo "Step 1: Installing Cadence visibility template..."
+            TEMPLATE_URL="$BASE_URL/_template/cadence-visibility-template"
+            
+            echo "Uploading template to: $TEMPLATE_URL"
+            TEMPLATE_RESPONSE=$(curl $CURL_OPTS -s -w "%{http_code}" -X PUT "$TEMPLATE_URL" -H 'Content-Type: application/json' --data-binary "@$SCHEMA_FILE")
+            TEMPLATE_HTTP_CODE=$(echo "$TEMPLATE_RESPONSE" | tail -c 4)
+            TEMPLATE_BODY=$(echo "$TEMPLATE_RESPONSE" | head -c -4)
+            
+            if [ "$TEMPLATE_HTTP_CODE" -eq 200 ] || [ "$TEMPLATE_HTTP_CODE" -eq 201 ]; then
+                echo "✓ Template installed successfully"
+                echo "Response: $TEMPLATE_BODY"
+            else
+                echo "✗ Failed to install template. HTTP Code: $TEMPLATE_HTTP_CODE"
+                echo "Response: $TEMPLATE_BODY"
+                exit 1
+            fi
+
+            # Step 2: Create visibility index
+            echo "Step 2: Creating visibility index..."
+            INDEX_URL="$BASE_URL/$VISIBILITY_INDEX"
+            
+            echo "Creating index: $INDEX_URL"
+            INDEX_RESPONSE=$(curl $CURL_OPTS -s -w "%{http_code}" -X PUT "$INDEX_URL")
+            INDEX_HTTP_CODE=$(echo "$INDEX_RESPONSE" | tail -c 4)
+            INDEX_BODY=$(echo "$INDEX_RESPONSE" | head -c -4)
+            
+            if [ "$INDEX_HTTP_CODE" -eq 200 ] || [ "$INDEX_HTTP_CODE" -eq 201 ]; then
+                echo "✓ Index created successfully"
+                echo "Response: $INDEX_BODY"
+            elif [ "$INDEX_HTTP_CODE" -eq 400 ] && echo "$INDEX_BODY" | grep -q "resource_already_exists_exception"; then
+                echo "✓ Index already exists"
+                echo "Response: $INDEX_BODY"
+            else
+                echo "✗ Failed to create index. HTTP Code: $INDEX_HTTP_CODE"
+                echo "Response: $INDEX_BODY"
+                exit 1
+            fi
+
+            # Step 3: Verify installation
+            echo "Step 3: Verifying installation..."
+            
+            # Check template exists
+            echo "Checking template..."
+            TEMPLATE_CHECK=$(curl $CURL_OPTS -s -f "$TEMPLATE_URL")
+            if [ $? -eq 0 ]; then
+                echo "✓ Template verification successful"
+                if echo "$TEMPLATE_CHECK" | grep -q "cadence-visibility-template"; then
+                    echo "✓ Template structure is valid"
+                fi
+            else
+                echo "✗ Template verification failed"
+                exit 1
+            fi
+
+            # Check index exists and is healthy
+            echo "Checking index..."
+            INDEX_CHECK=$(curl $CURL_OPTS -s -f "$INDEX_URL")
+            if [ $? -eq 0 ]; then
+                echo "✓ Index verification successful"
+                
+                # Get index stats
+                INDEX_STATS=$(curl $CURL_OPTS -s "$INDEX_URL/_stats")
+                if [ $? -eq 0 ]; then
+                    echo "✓ Index is healthy and accessible"
+                    # Try to extract document count
+                    DOC_COUNT=$(echo "$INDEX_STATS" | grep -o '"count":[0-9]*' | head -1 | cut -d':' -f2)
+                    if [ -n "$DOC_COUNT" ]; then
+                        echo "  - Document count: $DOC_COUNT"
+                    fi
+                fi
+            else
+                echo "✗ Index verification failed"
+                exit 1
+            fi
+
+            # Step 4: Version-specific validation
+            echo "Step 4: Performing version-specific validation..."
+            case "$ES_VERSION" in
+                "v6")
+                    # Check ES6 document type mapping
+                    TYPE_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping/_doc"
+                    TYPE_CHECK=$(curl $CURL_OPTS -s -f "$TYPE_URL")
+                    if [ $? -eq 0 ]; then
+                        echo "✓ ES6 document type mapping exists"
+                    else
+                        echo "✗ ES6 document type mapping check failed"
+                        exit 1
+                    fi
+                    ;;
+                "v7")
+                    # Check ES7/8 index mapping
+                    MAPPING_URL="$BASE_URL/$VISIBILITY_INDEX/_mapping"
+                    MAPPING_CHECK=$(curl $CURL_OPTS -s -f "$MAPPING_URL")
+                    if [ $? -eq 0 ]; then
+                        echo "✓ ES7 index mapping exists"
+                    else
+                        echo "✗ ES7 index mapping check failed"
+                        exit 1
+                    fi
+                    ;;
+            esac
+
+            # Final summary
+            echo ""
+            echo "=== Elasticsearch Schema Installation Summary ==="
+            echo "Template: Installed ✓"
+            echo "Index: Created ✓"
+            echo "Mapping: Verified ✓"
+            echo "Version: $ES_VERSION"
+            echo "Schema File: $SCHEMA_FILE"
+            echo "==============================================="
+
+            echo "Elasticsearch schema installation completed successfully!"
+            exit 0
+        env:
+        # Basic Elasticsearch connection parameters
+        - name: ES_HOST
+          value: "cadence-release-elasticsearch.cadence-postgres-es7.svc.cluster.local"
+        - name: ES_PORT
+          value: "9200"
+        - name: ES_PROTOCOL
+          value: "http"
+        - name: VISIBILITY_INDEX
+          value: "cadence-visibility"
+        - name: ES_VERSION
+          value: "v7"
+        # Cadence home directory
+        - name: CADENCE_HOME
+          value: "/etc/cadence"
+        # Authentication parameters
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+        volumeMounts:
+      volumes:
+---
+# Source: cadence/templates/schema-server-job.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cadence-release-schema-server
+  labels:
+    helm.sh/chart: cadence-1.1.0
+    app.kubernetes.io/name: cadence
+    app.kubernetes.io/instance: cadence-release
+    app.kubernetes.io/version: "v1.3.6"
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: schema-server
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    metadata:
+      labels:
+        helm.sh/chart: cadence-1.1.0
+        app.kubernetes.io/name: cadence
+        app.kubernetes.io/instance: cadence-release
+        app.kubernetes.io/version: "v1.3.6"
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/component: schema-server
+    spec:
+      serviceAccountName: cadence-release
+      restartPolicy: OnFailure
+      initContainers:
+      - name: wait-for-database
+        image: alpine/psql:latest
+        imagePullPolicy: IfNotPresent
+        command:
+          - sh
+          - -c
+          - |
+            # Set up PostgreSQL environment variables
+            export PGPASSWORD="$POSTGRES_PWD"
+
+            # Add SSL mode if TLS is enabled
+            if [ "$TLS_ENABLED" = "true" ] && [ -n "$SSL_MODE" ]; then
+              # Set SSL mode as environment variable (psql reads PGSSLMODE)
+              export PGSSLMODE="$SSL_MODE"
+
+              # Add SSL certificate parameters as environment variables if provided
+              if [ -n "$SSL_CERTFILE" ]; then
+                export PGSSLROOTCERT="$SSL_CERTFILE"
+              fi
+
+              if [ -n "$SSL_CLIENT_CERT" ]; then
+                export PGSSLCERT="$SSL_CLIENT_CERT"
+              fi
+
+              if [ -n "$SSL_CLIENT_KEY" ]; then
+                export PGSSLKEY="$SSL_CLIENT_KEY"
+              fi
+            else
+              # Disable SSL if TLS is not enabled
+              export PGSSLMODE="disable"
+            fi
+
+            # Wait for PostgreSQL to be ready with authentication and TLS
+            echo "Waiting for PostgreSQL to be ready..."
+            until psql -h $DB_HOST -p $DB_PORT -U $DB_USER -d postgres -c "SELECT 1" >/dev/null 2>&1; do
+              echo 'PostgreSQL is not ready yet...'
+              sleep 5
+            done
+            echo "PostgreSQL is ready!"
+        env:
+        - name: ES_ENABLED
+          value: "true"
+        # Basic connection parameters
+        - name: DB_HOST
+          value: "cadence-release-postgresql.cadence-postgres-es7.svc.cluster.local"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: "cadence"
+        - name: DB_VISIBILITY_NAME
+          value: "cadence_visibility"
+        - name: DB_USER
+          value: "cadence"
+        # Authentication parameters
+        - name: POSTGRES_PWD
+          valueFrom:
+            secretKeyRef:
+              name: cadence-release-frontend-secrets
+              key: POSTGRES_PWD
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+        volumeMounts:
+      containers:
+      - name: cadence-schema-server
+        image: docker.io/ubercadence/server:v1.3.6
+        imagePullPolicy: IfNotPresent
+        # PostgreSQL Schema Setup
+        command:
+          - sh
+          - -c
+          - |
+            set -e
+            echo "Starting Cadence schema setup for driver: $DB_DRIVER"
+            echo "=== Setting up PostgreSQL Schema ==="
+
+            # Build sql-tool command with TLS options
+            build_postgres_cmd() {
+              local cmd="cadence-sql-tool --ep $DB_HOST -p $DB_PORT -u $DB_USER -pw $POSTGRES_PWD --plugin postgres"
+
+              # Add TLS options if enabled
+              if [ "$TLS_ENABLED" = "true" ]; then
+                cmd="$cmd --tls"
+                if [ -n "$SSL_CERTFILE" ]; then
+                  cmd="$cmd --tls-ca-file $SSL_CERTFILE"
+                fi
+                if [ -n "$SSL_CLIENT_CERT" ]; then
+                  cmd="$cmd --tls-cert-file $SSL_CLIENT_CERT"
+                fi
+                if [ -n "$SSL_CLIENT_KEY" ]; then
+                  cmd="$cmd --tls-key-file $SSL_CLIENT_KEY"
+                fi
+              fi
+
+              echo "$cmd"
+            }
+
+            # Create main database
+            echo "Creating main database: $DB_NAME"
+            $(build_postgres_cmd) create-database --db $DB_NAME || echo "Database already exists"
+
+            echo "Setting up main schema version 0.0"
+            $(build_postgres_cmd) --db $DB_NAME setup-schema -v 0.0 || echo "Schema already exists"
+
+            echo "Updating main schema to latest version"
+            $(build_postgres_cmd) --db $DB_NAME update-schema -d $CADENCE_HOME/schema/postgres/cadence/versioned || echo "Rollback is not allowed"
+
+            # Setup visibility database (only if ES is not enabled)
+            if [ "$ES_ENABLED" = "false" ]; then
+              echo "Creating visibility database: $DB_VISIBILITY_NAME"
+              $(build_postgres_cmd) create-database --db $DB_VISIBILITY_NAME || echo "Database already exists"
+
+              echo "Setting up visibility schema version 0.0"
+              $(build_postgres_cmd) --db $DB_VISIBILITY_NAME setup-schema -v 0.0 || echo "Schema already exists"
+
+              echo "Updating visibility schema to latest version"
+              $(build_postgres_cmd) --db $DB_VISIBILITY_NAME update-schema -d $CADENCE_HOME/schema/postgres/visibility/versioned || echo "Rollback is not allowed"
+            else
+              echo "Skipping visibility schema setup (no visibility database configured)"
+            fi
+
+            echo "Schema setup completed successfully!"
+        env:
+        # Common environment variables
+        - name: DB_DRIVER
+          value: "postgres"
+        - name: CADENCE_HOME
+          value: "/etc/cadence"
+        - name: ES_ENABLED
+          value: "true"
+        # PostgreSQL specific environment variables
+        - name: DB_HOST
+          value: "cadence-release-postgresql.cadence-postgres-es7.svc.cluster.local"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: "cadence"
+        - name: DB_VISIBILITY_NAME
+          value: "cadence_visibility"
+        - name: DB_USER
+          value: "cadence"
+        # Authentication parameters
+        - name: POSTGRES_PWD
+          valueFrom:
+            secretKeyRef:
+              name: cadence-release-frontend-secrets
+              key: POSTGRES_PWD
+        # TLS Configuration
+        - name: TLS_ENABLED
+          value: "false"
+        volumeMounts:
+      volumes:
+
+NOTES:
+1. Get the Cadence Web UI URL by running these commands:
+  echo "Visit http://127.0.0.1:8088 to use Cadence Web UI"
+  kubectl port-forward service/cadence-release-web 8088:8088 --namespace cadence-postgres-es7
+
+2. Default credentials and configuration:
+   - Cadence Web UI will be available at the URL shown above
+   - The web interface connects to the Cadence server automatically
+   - No default authentication is configured
+
+3. To check the status of your Cadence deployment:
+   kubectl get pods --namespace cadence-postgres-es7 -l "app.kubernetes.io/instance=cadence-release"
+
+4. To view logs from the Cadence Web UI:
+   kubectl logs --namespace cadence-postgres-es7 -l "app.kubernetes.io/instance=cadence-release,app.kubernetes.io/component=web"
+
+5. For more information about Cadence, visit:
+   https://cadenceworkflow.io/docs/get-started

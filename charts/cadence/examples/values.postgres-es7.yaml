@@ -12,8 +12,6 @@ config:
   persistence:
     # Name of the default datastore (PostgreSQL)
     defaultStore: "default"
-    # Name of the basic visibility datastore (PostgreSQL)
-    visibilityStore: "visibility"
     # Name of the advanced visibility datastore (Elasticsearch)
     advancedVisibilityStore: "es-visibility"
     database:
@@ -55,9 +53,9 @@ schema:
 dynamicConfig:
   values:
     system.writeVisibilityStoreName:
-      - value: "es-visibility"
+      - value: "es"
     system.readVisibilityStoreName:
-      - value: "es-visibility"
+      - value: "es"
 
 ### subcharts values which can be omited if user has their own deployment
 
