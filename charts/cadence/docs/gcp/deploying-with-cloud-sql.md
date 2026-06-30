@@ -30,6 +30,22 @@ Before you begin, ensure you have:
 
 ---
 
+## How the proxy is wired
+
+The chart itself has **no** Cloud SQL-specific options. From its point of view,
+Cloud SQL is just a MySQL/PostgreSQL endpoint. The Cloud SQL Auth Proxy is run as
+a native sidecar (an init container with `restartPolicy: Always`) using the chart's
+generic `global.extraInitContainers` hook, and Cadence simply connects to
+`127.0.0.1` (set via `config.persistence.database.sql.hosts`).
+
+All Cloud SQL specifics live in `examples/values.mysql-cloudsql.yaml`. That file
+defines an example-only `cloudSqlProxy` convenience block whose values are
+interpolated (via `tpl`) into the proxy sidecar spec, so the
+`scripts/deploy-with-cloudsql.sh` helper can inject the instance connection name
+and auth mode with `--set`. To use a different database proxy (e.g. AWS RDS proxy)
+you would add your own entry under `global.extraInitContainers` instead — no chart
+changes required.
+
 ## Deployment Options
 
 Choose the deployment option that best fits your security and operational requirements.
@@ -474,16 +490,25 @@ kubectl logs -n cadence job/cadence-schema-server -c cadence-sql-tool
 
 For production deployments:
 
-1. **Cloud SQL Proxy resources**: Adjust if experiencing connection issues
+1. **Cloud SQL Proxy resources**: Adjust if experiencing connection issues. The
+   proxy sidecar is defined in `examples/values.mysql-cloudsql.yaml` under
+   `global.extraInitContainers`; edit its `resources` block:
    ```yaml
-   cloudSqlProxy:
-     resources:
-       requests:
-         cpu: 200m
-         memory: 256Mi
-       limits:
-         cpu: 500m
-         memory: 512Mi
+   global:
+     extraInitContainers:
+       - name: cloud-sql-proxy
+         restartPolicy: Always
+         image: "{{ .Values.cloudSqlProxy.image }}"
+         args:
+           - "--port={{ .Values.cloudSqlProxy.port }}"
+           - "{{ .Values.cloudSqlProxy.instanceConnectionName }}?auto-iam-authn={{ .Values.cloudSqlProxy.autoIamAuthn }}&private-ip={{ .Values.cloudSqlProxy.privateIp }}"
+         resources:
+           requests:
+             cpu: 200m
+             memory: 256Mi
+           limits:
+             cpu: 500m
+             memory: 512Mi
    ```
 
 2. **Database connection pool**: Tune based on workload

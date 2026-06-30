@@ -1,10 +1,31 @@
-# Example: Cadence with Cloud SQL for MySQL via Cloud SQL Proxy
+# Example: Cadence with Cloud SQL for MySQL via the Cloud SQL Auth Proxy
 #
 # This example demonstrates:
-# - Cloud SQL Proxy sidecar for secure database connection
+# - Running the Cloud SQL Auth Proxy as a native sidecar using the chart's
+#   generic `global.extraInitContainers` hook (the chart itself has no
+#   Cloud SQL-specific options)
 # - GKE Workload Identity for authentication
 # - MySQL as the primary database and the visibility database
-# - No subcharts (using external Cloud SQL instance)
+# - No subcharts (using an external Cloud SQL instance)
+#
+# The `cloudSqlProxy` block below is NOT part of the chart's schema. It only
+# exists in this example file as a convenience: the templated init container
+# under `global.extraInitContainers` references it via `tpl`, and the
+# scripts/deploy-with-cloudsql.sh helper sets these values with `--set`.
+
+# Convenience values consumed by global.extraInitContainers below (example-only).
+cloudSqlProxy:
+  # Cloud SQL Auth Proxy image
+  image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.1
+  # Cloud SQL instance connection name (format: project:region:instance)
+  instanceConnectionName: "PROJECT:REGION:INSTANCE"
+  # Port the proxy listens on (Cadence connects to 127.0.0.1 on this port)
+  port: 3306
+  # Use private IP (requires VPC peering with Cloud SQL)
+  privateIp: true
+  # Enable automatic IAM authentication (no database password needed).
+  # Requires GKE Workload Identity and proper IAM permissions.
+  autoIamAuthn: true
 
 # Service Account with Workload Identity annotation
 serviceAccount:
@@ -15,23 +36,28 @@ serviceAccount:
     # reference: https://docs.cloud.google.com/sql/docs/mysql/connect-kubernetes-engine#workload-identity
     iam.gke.io/gcp-service-account: ""
 
-# Cloud SQL Proxy configuration
-cloudSqlProxy:
-  # Enable Cloud SQL Proxy sidecar
-  enabled: true
-  # Cloud SQL instance connection name (format: projectID:region:instance)
-  instanceConnectionName: ""
-  # Port for the proxy to listen on
-  port: 3306
-  # Use private IP (requires VPC peering with Cloud SQL)
-  privateIp: true
-  # Enable automatic IAM authentication (no database password needed)
-  # Requires GKE Workload Identity and proper IAM permissions
-  autoIamAuthn: true 
-  # Optional: additional arguments for fine-tuning
-  #extraArgs:
-  #  - "--max-connections=100"
-  #  - "--max-sigterm-delay=30s"
+global:
+  # Run the Cloud SQL Auth Proxy as a native sidecar (init container with
+  # restartPolicy: Always) in every Cadence server pod and the schema job.
+  # Per-instance flags (auto-iam-authn, private-ip) are passed as query
+  # parameters so the whole spec stays valid YAML and fully templatable.
+  extraInitContainers:
+    - name: cloud-sql-proxy
+      restartPolicy: Always
+      image: "{{ .Values.cloudSqlProxy.image }}"
+      args:
+        - "--port={{ .Values.cloudSqlProxy.port }}"
+        - "{{ .Values.cloudSqlProxy.instanceConnectionName }}?auto-iam-authn={{ .Values.cloudSqlProxy.autoIamAuthn }}&private-ip={{ .Values.cloudSqlProxy.privateIp }}"
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 200m
+          memory: 256Mi
 
 # Cadence configuration
 config:
@@ -39,7 +65,7 @@ config:
     database:
       driver: "mysql"
       sql:
-        # Connect to localhost since Cloud SQL Proxy runs as a sidecar
+        # Connect to localhost since the Cloud SQL Auth Proxy runs as a sidecar
         hosts: "127.0.0.1"
         user: "cadence"
         # Password can be empty when using Cloud SQL IAM authentication

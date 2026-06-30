@@ -239,14 +239,15 @@ helm_args=(
 )
 
 if [ "$DIRECT_CONNECTION" = "true" ]; then
-    # Direct connection mode
+    # Direct connection mode (values.mysql.yaml has no proxy sidecar)
     helm_args+=(
-      --set cloudSqlProxy.enabled=false
       --set "config.persistence.database.sql.hosts=$DB_HOST"
       --set "config.persistence.database.mysql.port=$DB_PORT"
     )
 else
-    # Cloud SQL Proxy mode
+    # Cloud SQL Auth Proxy mode. The proxy sidecar is defined in
+    # examples/values.mysql-cloudsql.yaml via global.extraInitContainers; the
+    # cloudSqlProxy.* values below are consumed by that templated sidecar.
     helm_args+=(
       --set-string "serviceAccount.annotations.iam\.gke\.io/gcp-service-account=$GCP_SA"
       --set "cloudSqlProxy.instanceConnectionName=$INSTANCE_CONNECTION"

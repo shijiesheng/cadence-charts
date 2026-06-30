@@ -78,30 +78,8 @@ spec:
         {{- toYaml $serviceTopologySpreadConstraints | nindent 8 }}
       {{- end }}
       initContainers:
-      {{- if and $.Values.cloudSqlProxy.enabled (or (eq $.Values.config.persistence.database.driver "postgres") (eq $.Values.config.persistence.database.driver "mysql")) }}
-      - name: cloud-sql-proxy
-        restartPolicy: Always
-        image: {{ $.Values.cloudSqlProxy.image.repository }}:{{ $.Values.cloudSqlProxy.image.tag }}
-        imagePullPolicy: {{ $.Values.cloudSqlProxy.image.pullPolicy }}
-        args:
-          - "--port={{ $.Values.cloudSqlProxy.port }}"
-          {{- if $.Values.cloudSqlProxy.privateIp }}
-          - "--private-ip"
-          {{- end }}
-          {{- if $.Values.cloudSqlProxy.autoIamAuthn }}
-          - "--auto-iam-authn"
-          {{- end }}
-          - "{{ $.Values.cloudSqlProxy.instanceConnectionName }}"
-          {{- range $.Values.cloudSqlProxy.extraArgs }}
-          - {{ . | quote }}
-          {{- end }}
-        {{- with $.Values.cloudSqlProxy.resources }}
-        resources:
-          {{- toYaml . | nindent 10 }}
-        {{- end }}
-        securityContext:
-          runAsNonRoot: true
-          allowPrivilegeEscalation: false
+      {{- with $.Values.global.extraInitContainers }}
+      {{- tpl (toYaml .) $ | nindent 6 }}
       {{- end }}
       - name: extract-schema-versions
         {{- $globalImage := $.Values.global.image | default dict }}
@@ -904,12 +882,18 @@ spec:
           tcpSocket:
             port: grpc
         {{- end }}
+      {{- with $.Values.global.extraContainers }}
+      {{- tpl (toYaml .) $ | nindent 6 }}
+      {{- end }}
       volumes:
       - name: config
         configMap:
           name: {{ include "cadence.fullname" $ }}-configmap
       - name: versions-data
         emptyDir: {}
+      {{- with $.Values.global.extraVolumes }}
+      {{- tpl (toYaml .) $ | nindent 6 }}
+      {{- end }}
       {{- with $.Values.global.tls.volumes }}
       {{- toYaml . | nindent 6 }}
       {{- end }}

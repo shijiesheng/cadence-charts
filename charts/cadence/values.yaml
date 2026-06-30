@@ -107,6 +107,24 @@ global:
   #   topologyKey: topology.kubernetes.io/zone
   #   whenUnsatisfiable: DoNotSchedule
 
+  # -- Extra init containers added to every Cadence server pod and the schema job.
+  # Rendered with `tpl`, so values/templates may be referenced. Useful for
+  # database connection proxies (e.g. Cloud SQL Auth Proxy, AWS RDS proxy) run as
+  # a native sidecar (set `restartPolicy: Always`). See examples/values.mysql-cloudsql.yaml.
+  extraInitContainers: []
+  # - name: cloud-sql-proxy
+  #   restartPolicy: Always
+  #   image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.14.1
+  #   args:
+  #     - "--port=3306"
+  #     - "PROJECT:REGION:INSTANCE?auto-iam-authn=true&private-ip=true"
+
+  # -- Extra (sidecar) containers added to every Cadence server pod. Rendered with `tpl`.
+  extraContainers: []
+
+  # -- Extra volumes added to every Cadence server pod and the schema job. Rendered with `tpl`.
+  extraVolumes: []
+
 # Frontend service configuration
 frontend:
   # -- Image configuration (inherits from global if not specified)
@@ -572,35 +590,6 @@ serviceAccount:
   annotations: {}
   # -- Automatically mount service account token
   automountServiceAccountToken: true
-
-# Cloud SQL Proxy configuration
-cloudSqlProxy:
-  # -- Enable Cloud SQL Proxy sidecar container
-  enabled: false
-  # -- Cloud SQL Proxy image
-  image:
-    repository: gcr.io/cloud-sql-connectors/cloud-sql-proxy
-    tag: "2.14.1"
-    pullPolicy: IfNotPresent
-  # -- Cloud SQL instance connection name (format: project:region:instance)
-  instanceConnectionName: ""
-  # -- Port for Cloud SQL Proxy to listen on
-  port: 5432
-  # -- Use private IP for Cloud SQL instance connection (requires VPC peering)
-  privateIp: false
-  # -- Enable automatic IAM authentication (requires proper IAM permissions, no database password needed)
-  autoIamAuthn: false
-  # -- Additional command-line arguments for cloud-sql-proxy
-  # Example: ["--max-connections=100", "--max-sigterm-delay=30s"]
-  extraArgs: []
-  # -- Resource limits and requests for the proxy sidecar
-  resources:
-    requests:
-      cpu: 100m
-      memory: 128Mi
-    limits:
-      cpu: 200m
-      memory: 256Mi
 
 # RBAC configuration
 rbac:
